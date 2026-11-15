@@ -17,7 +17,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Content delivery > Serve content through REST
 
-**Updated: 2026-11-05.**
+**Updated: 2026-11-15.**
 
 **Available since: 0.1.0-alpha.13.**
 
@@ -99,6 +99,10 @@ The [HTTP reference](https://www.shoalrun.com/content-delivery/http-api.md) desc
 
 The adapter lists and reads approved resources. It doesn't implement authentication, search, content editing, or an MCP service. Place authorization before the handler when required. Successful pinned responses use public immutable caching; a host protecting private content must override that cache policy before sending responses.
 
+## Python serving
+
+The independent [Python reference adapter](https://www.shoalrun.com/publish/python-serving.md) implements the existing Content REST contract and serves exported assets. It doesn't require Node at serving time. Its responses default to `no-store`; the Node adapter's pinned-response cache policy above remains unchanged. This adapter implements the existing REST protocol version.
+
 ## HTML, Markdown, and agents
 
 Agents can list resources, keep the returned revision, and fetch Markdown without operating browser controls. HTML responses remain passive fragments for a trusted application renderer. REST changes the transport, not section approval, content context, or representation bytes.
@@ -108,6 +112,10 @@ Agents can list resources, keep the returned revision, and fetch Markdown withou
 ### Read first
 
 - [Content delivery](https://www.shoalrun.com/content-delivery.md) — Understand reviewed resources and snapshots.
+
+### Reference while working
+
+- [Serve MCP and content with Python](https://www.shoalrun.com/publish/python-serving.md) — Try the independent Python serving implementation.
 
 ### Related topics
 

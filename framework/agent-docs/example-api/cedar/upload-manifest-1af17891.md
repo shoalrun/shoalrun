@@ -16,7 +16,7 @@ Navigation section: [Examples](https://www.shoalrun.com/.well-known/shoalrun/nav
 
 Breadcrumbs: [Examples](https://www.shoalrun.com/config/examples.md) > Examples > Cedar Parcel API · styling lab > Manifests > Upload a manifest
 
-**Updated: 2026-10-19.**
+**Updated: 2026-11-11.**
 
 > Fictional API example. This page demonstrates documentation features; its operations do not describe a live service.
 

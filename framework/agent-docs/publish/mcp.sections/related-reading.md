@@ -17,7 +17,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Search, chat, and agent access > MCP > Connect an MCP client
 
-**Updated: 2026-11-07.**
+**Updated: 2026-11-15.**
 
 Parent page: [Full Markdown page](/publish/mcp.md)
 
@@ -32,6 +32,8 @@ You need Node.js 22.12 or newer, the installed Shoalrun CLI, and a client that s
 ### Next steps
 
 - [Measure MCP tool usage](https://www.shoalrun.com/publish/mcp-analytics.md) — Optionally measure tool calls through a server adapter.
+
+- [Choose how to serve content](https://www.shoalrun.com/publish/serving-adapters.md) — Compare hosting and runtime options.
 
 ### Reference while working
 

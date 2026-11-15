@@ -17,7 +17,7 @@ Navigation section: [Examples](https://www.shoalrun.com/.well-known/shoalrun/nav
 
 Breadcrumbs: [Examples](https://www.shoalrun.com/config/examples.md) > Examples > Cedar Parcel API · styling lab > Enrollment > Create a parcel enrollment
 
-**Updated: 2026-10-19.**
+**Updated: 2026-11-11.**
 
 **Status: Beta.**
 

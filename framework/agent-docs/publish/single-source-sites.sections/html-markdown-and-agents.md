@@ -16,13 +16,15 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Publish and maintain > Build separate sites from shared content
 
-**Updated: 2026-11-07.**
+**Updated: 2026-11-15.**
 
 Parent page: [Full Markdown page](/publish/single-source-sites.md)
 
 **Page reading path** — these links apply to the full page.
 
 **Next steps**
+
+- [Example: serve two audience builds](https://www.shoalrun.com/publish/customer-internal-content.md) — Add separate MCP and application delivery to audience builds.
 
 - [Deploy your documentation](https://www.shoalrun.com/publish.md) — Deploy each reviewed site output to its own destination.
 

@@ -16,7 +16,7 @@ Navigation section: [Reference](https://www.shoalrun.com/.well-known/shoalrun/na
 
 Breadcrumbs: [Reference](https://www.shoalrun.com/cli.md) > Commands > CLI reference
 
-**Updated: 2026-11-07.**
+**Updated: 2026-11-15.**
 
 The public `@shoalrun/cli` package supplies the `shoalrun` command. It needs Node.js 22.12 or newer. Follow [Getting started](https://www.shoalrun.com/start.md) to install it from npm, then run commands as `npx --no-install shoalrun <command>`. Framework contributors can build the source checkout and run `node framework/dist/cli.js <command>` from its root.
 
@@ -73,6 +73,14 @@ shoalrun docs changes CURRENT-SNAPSHOT --since PREVIOUS-SNAPSHOT
 ```
 
 Compares two local `documents.sync.json` files and prints JSON with build IDs, `buildChanged`, `metadataChanged`, and `added`, `changed`, and `removed` page records. Page identity includes its publication variant. The command validates both snapshots and rejects unsupported schema versions, invalid records, and duplicate identities. It reads files only; it doesn't fetch pages or modify a cache. Keep saved snapshots outside the replaced build directory. See [incremental sync](https://www.shoalrun.com/publish/output.md).
+
+### `mcp export`
+
+```sh
+shoalrun mcp export <built-site> --out <bundle-directory>
+```
+
+Extracts a portable discovery bundle from an MCP-enabled website build. Both paths are required and must be separate. The command verifies the scoped data, excludes executable analytics and HTTP host policy, and prints the revision, publication, and document count. It replaces earlier discovery exports but refuses unrelated nonempty directories. It doesn't rebuild or start a server. See the [discovery bundle contract](https://www.shoalrun.com/publish/discovery-bundles.md).
 
 ### `serve`
 

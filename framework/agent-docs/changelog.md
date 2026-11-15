@@ -16,11 +16,19 @@ Navigation section: [Project](https://www.shoalrun.com/.well-known/shoalrun/navi
 
 Breadcrumbs: [Project](https://www.shoalrun.com/status.md) > Changelog > All changes
 
-**Updated: 2026-11-07.**
+**Updated: 2026-11-15.**
 
 Updates to Shoalrun and its documentation. Each entry identifies the affected versions and any upgrade steps. Earlier entries retain their private-prototype release context.
 
 ## Latest changes
+
+- 2026-11-15
+
+  Version 1.3.0
+
+  [Sortable tables and flexible content serving](https://www.shoalrun.com/changelog/serving-tables.md)
+
+  Sort table columns, embed read-only MCP in your backend, or serve compiled content with Python.
 
 - 2026-11-07
 
