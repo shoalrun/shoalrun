@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "sourceRepository": "https://github.com/shoalrun/docs",
-  "sourceCommit": "623cd94eec2a35a42965a8e76d300a6610cad5b4",
+  "sourceCommit": "ace12fe96c57e14a943c42d88b8dd38e40b0a3f8",
   "siteBuildId": "88d14789503bbe1fdf03ebeed377088061038e2cf88c65b548067f89fff2be1d",
   "manifestDigest": "8a1c07847bbc4281257a37cf50de7fa1b3f7899f74a6b4059019ffbf3e9a43f1",
   "indexDigest": "3f4788048a52b90c25744a2f40fedf53f2916f075a79b978e971cf7235760ab3",
-  "packageIntegrity": "sha512-WIdBQnfp/JPljV3hgkM0NM5YnsJQE2rH86hviP9k/8vbnKFWTJ+6Rp5zuMwyAe7U1CfrjPTrm7LgnpSQ91jRwQ=="
+  "packageIntegrity": "sha512-I8eypCKIlWg/t0RxuuKZhzA6N1jNmQ6zfdPyb/yWnZtV/evSNOr9FotPzwx/Af0/5X9NHC96Ft/g1vdqKkSayw=="
 }
