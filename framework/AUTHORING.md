@@ -296,3 +296,18 @@ HTML shows the labels beside page dates. Markdown retains readable labels and
 `documents.json` retains the object. For an option or section with a different
 availability, use `<Badge variant="neutral">Since VERSION</Badge>` beside it
 rather than changing the whole page's first supported release.
+
+## Table sorting
+
+Wrap one Markdown table in `<Table sort>` to let readers sort its columns in
+HTML. Combine the bare boolean attributes as `<Table sort filter sticky>` when
+filtering and sticky headings are also useful. Each heading gets a keyboard
+accessible sort button: the first activation sorts ascending, and subsequent
+activations toggle direction. The active heading exposes `aria-sort`.
+
+Columns containing only signed decimal numbers (apart from empty cells) sort
+numerically. Other columns use case-insensitive natural text ordering, so
+`Item 2` precedes `Item 10`. Equal values keep their source order; empty cells
+come last in either direction. Dates, currencies, and units use text ordering.
+Sorting and filtering work together. Without JavaScript, readers see the
+original table. Markdown and application exports keep every row in source order.

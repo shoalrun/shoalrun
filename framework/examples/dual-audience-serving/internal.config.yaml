@@ -1,0 +1,4 @@
+extends: [./base.yaml]
+site:
+  title: Internal documentation
+  contentFilter: { audience: [internal] }

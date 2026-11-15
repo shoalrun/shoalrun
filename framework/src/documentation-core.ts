@@ -13,6 +13,7 @@ export class DocumentationError extends Error {
 }
 export const documentationFailure = (error: unknown) => ({ status: 'error' as const, error: { code: error instanceof DocumentationError ? error.code : 'internal_error', message: error instanceof DocumentationError ? error.message : 'Documentation could not be loaded; check the built site files.' } });
 export type DocumentationOptions = SearchOptions & { maxTokens?: number };
+export type DocumentationReader = (relativePath: string) => Promise<string>;
 export const documentationTokens = markdownTokens;
 
 function validate(options: DocumentationOptions) {
@@ -35,8 +36,8 @@ function budget<T extends object>(data: T, maxTokens: number, truncated: boolean
   return { result, fits: actual <= result.budget.tokens && result.budget.tokens <= maxTokens };
 }
 
-async function loadJson(directory: string, name: string): Promise<any> {
-  try { return JSON.parse(await readFile(path.join(directory, name), 'utf8')); }
+async function loadJson(directory: string, name: string, reader?: DocumentationReader): Promise<any> {
+  try { return JSON.parse(reader ? await reader(name) : await readFile(path.join(directory, name), 'utf8')); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') throw new DocumentationError('missing_index', `Missing ${name}; build the documentation first${name === 'search-index.json' ? ' with search indexing enabled' : ''}.`);
     throw new DocumentationError('internal_error', `Cannot read valid ${name}. Rebuild the documentation.`);
@@ -44,12 +45,12 @@ async function loadJson(directory: string, name: string): Promise<any> {
 }
 
 /** Compact discovery of published coordinates, without returning page inventories. */
-export async function listDocumentationPublications(directory: string, options: DocumentationOptions & { offset?: number; publication?: PublicationCoordinate } = {}) {
+export async function listDocumentationPublications(directory: string, options: DocumentationOptions & { offset?: number; publication?: PublicationCoordinate } = {}, reader?: DocumentationReader) {
   const maxTokens = validate({ ...options, maxTokens: options.maxTokens ?? 2048 });
   const limit = options.limit ?? 20;
   const offset = options.offset ?? 0;
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || !Number.isSafeInteger(offset) || offset < 0) throw new DocumentationError('invalid_input', 'limit must be from 1 to 100 and offset must be a nonnegative safe integer');
-  const manifest = await loadJson(directory, 'documents.json');
+  const manifest = await loadJson(directory, 'documents.json', reader);
   const source = manifest?.publications?.enabled ?? manifest?.documents?.map((doc: any) => doc.variant);
   const valid = (item: any): item is PublicationCoordinate => item && typeof item === 'object' && !Array.isArray(item) && ['channel', 'version', 'language'].every(key => typeof item[key] === 'string' && item[key].length > 0 && item[key].length <= 128) && (item.product === undefined || typeof item.product === 'string' && item.product.length > 0 && item.product.length <= 128);
   if (manifest?.schemaVersion !== 1 || !Array.isArray(source) || source.some(item => !valid(item))) throw new DocumentationError('internal_error', 'Invalid publication metadata. Rebuild the documentation.');
@@ -73,13 +74,13 @@ export async function listDocumentationPublications(directory: string, options: 
   }
 }
 
-export async function searchDocumentation(directory: string, query: string, options: DocumentationOptions = {}) {
+export async function searchDocumentation(directory: string, query: string, options: DocumentationOptions = {}, reader?: DocumentationReader) {
   const maxTokens = validate(options);
   if (typeof query !== 'string' || !query.trim() || query.length > 512) throw new DocumentationError('invalid_input', 'query must be nonempty text of at most 512 characters');
   if (options.limit !== undefined && (!Number.isSafeInteger(options.limit) || options.limit < 1 || options.limit > 100)) throw new DocumentationError('invalid_input', 'limit must be an integer from 1 to 100');
-  await loadJson(directory, 'search-index.json');
+  await loadJson(directory, 'search-index.json', reader);
   let search: Awaited<ReturnType<typeof queryBuiltSite>>;
-  try { search = await queryBuiltSite(directory, query, options); }
+  try { search = await queryBuiltSite(directory, query, options, reader); }
   catch (error) {
     const message = (error as Error).message;
     if (/selected publication|multiple publications/.test(message)) throw new DocumentationError('invalid_input', message);
@@ -94,9 +95,9 @@ export async function searchDocumentation(directory: string, query: string, opti
   }
 }
 
-async function selectDocument(directory: string, id: string, options: DocumentationOptions) {
+async function selectDocument(directory: string, id: string, options: DocumentationOptions, reader?: DocumentationReader) {
   if (typeof id !== 'string' || !id.trim() || id.length > 256) throw new DocumentationError('invalid_input', 'id must be nonempty text of at most 256 characters');
-  const manifest = await loadJson(directory, 'documents.json');
+  const manifest = await loadJson(directory, 'documents.json', reader);
   if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.documents) || manifest.documents.some((doc: any) => !doc || typeof doc.id !== 'string' || typeof doc.title !== 'string' || typeof doc.url !== 'string' || typeof doc.markdownUrl !== 'string' || !doc.variant || (doc.variant.product !== undefined && (typeof doc.variant.product !== 'string' || !doc.variant.product)) || ['channel', 'version', 'language'].some(key => typeof doc.variant[key] !== 'string'))) throw new DocumentationError('internal_error', 'Invalid documents.json. Rebuild the documentation.');
   const matching = manifest.documents.filter((doc: any) => doc.id === id);
   if (!matching.length) throw new DocumentationError('unknown_page', `No document with ID ${id}; search the documentation first.`);
@@ -106,9 +107,10 @@ async function selectDocument(directory: string, id: string, options: Documentat
 
 }
 
-async function readMarkdown(directory: string, markdownUrl: string): Promise<string> {
+async function readMarkdown(directory: string, markdownUrl: string, reader?: DocumentationReader): Promise<string> {
   let content: string;
   try {
+    if (reader) return await reader(markdownUrl.slice(1));
     const root = await realpath(directory);
     if (!markdownUrl.startsWith('/') || /[?#\\]/.test(markdownUrl)) throw new Error('Invalid Markdown URL');
     const file = await realpath(path.resolve(root, decodeURIComponent(markdownUrl.slice(1))));
@@ -118,10 +120,10 @@ async function readMarkdown(directory: string, markdownUrl: string): Promise<str
   return content;
 }
 
-export async function getDocumentationPage(directory: string, id: string, options: DocumentationOptions = {}) {
+export async function getDocumentationPage(directory: string, id: string, options: DocumentationOptions = {}, reader?: DocumentationReader) {
   const maxTokens = validate(options);
-  const doc = await selectDocument(directory, id, options);
-  const content = await readMarkdown(directory, doc.markdownUrl);
+  const doc = await selectDocument(directory, id, options, reader);
+  const content = await readMarkdown(directory, doc.markdownUrl, reader);
   const metadata = { status: 'ok' as const, id: doc.id as string, title: doc.title as string, url: doc.url as string, markdownUrl: doc.markdownUrl as string, publication: doc.variant as { product?: string; channel: string; version: string; language: string } };
   const full = budget({ ...metadata, content }, maxTokens, false);
   if (full.fits) return full.result;
@@ -137,9 +139,9 @@ export async function getDocumentationPage(directory: string, id: string, option
   return budget({ ...metadata, content: characters.slice(0, low).join('') }, maxTokens, true).result;
 }
 
-export async function getDocumentationOutline(directory: string, id: string, options: DocumentationOptions = {}) {
+export async function getDocumentationOutline(directory: string, id: string, options: DocumentationOptions = {}, reader?: DocumentationReader) {
   const maxTokens = validate(options);
-  const doc = await selectDocument(directory, id, options);
+  const doc = await selectDocument(directory, id, options, reader);
   if (!Array.isArray(doc.sections)) throw new DocumentationError('missing_index', 'Section outline is unavailable; rebuild the documentation.');
   const data = { status: 'ok' as const, id: doc.id, title: doc.title, publication: doc.variant, markdownUrl: doc.markdownUrl, digest: doc.digest, sections: doc.sections };
   const result = budget(data, maxTokens, false);
@@ -152,14 +154,14 @@ export async function getDocumentationOutline(directory: string, id: string, opt
   return result.result;
 }
 
-export async function getDocumentationSection(directory: string, id: string, sectionId: string, options: DocumentationOptions = {}) {
+export async function getDocumentationSection(directory: string, id: string, sectionId: string, options: DocumentationOptions = {}, reader?: DocumentationReader) {
   const maxTokens = validate(options);
   if (typeof sectionId !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(sectionId) || sectionId.length > 512) throw new DocumentationError('invalid_input', 'section must be an ID returned by the page outline');
-  const doc = await selectDocument(directory, id, options);
+  const doc = await selectDocument(directory, id, options, reader);
   if (!Array.isArray(doc.sections)) throw new DocumentationError('missing_index', 'Section outline is unavailable; rebuild the documentation.');
   const section = doc.sections.find((item: any) => item.id === sectionId);
   if (!section) throw new DocumentationError('unknown_section', `No section ${sectionId}; read the page outline first.`);
-  const content = await readMarkdown(directory, section.markdownUrl);
+  const content = await readMarkdown(directory, section.markdownUrl, reader);
   if (section.parentDigest !== doc.digest || section.parentMarkdownUrl !== doc.markdownUrl || createHash('sha256').update(content).digest('hex') !== section.digest) throw new DocumentationError('internal_error', 'Section or parent metadata is stale; rebuild the documentation.');
   const result = budget({ status: 'ok' as const, id: doc.id, publication: doc.variant, section, content }, maxTokens, false);
   if (!result.fits) throw new DocumentationError('invalid_input', 'maxTokens is too small for the complete section. Increase the budget; sections are never cut mid-block.');

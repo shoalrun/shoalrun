@@ -331,6 +331,12 @@ button{cursor:pointer}
 .content .doc-table th,.content .doc-table td{border-right:1px solid var(--color-border-soft)}
 .content .doc-table th:last-child,.content .doc-table td:last-child{border-right:0}
 .doc-table-sticky thead th{position:sticky;top:0;z-index:1}
+.doc-table-sort{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin:-.35rem -.35rem -.35rem .15rem;width:2rem;height:2rem;padding:0;border:0;border-radius:3px;background:transparent;color:var(--color-muted);font:inherit;font-weight:400;cursor:pointer}
+.doc-table-sort:hover,.doc-table-sort:focus-visible{color:var(--color-accent);background:var(--color-nav-hover)}
+th[aria-sort]>.doc-table-sort{color:var(--color-accent)}
+.doc-table-sort svg{display:block;width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+th[aria-sort=ascending] .doc-table-sort-down,th[aria-sort=descending] .doc-table-sort-up{visibility:hidden}
+.doc-table-sort:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
 .doc-table-filter,.doc-definition-filter{display:flex;align-items:end;flex-wrap:wrap;gap:.55rem 1rem;margin:0 0 .55rem;font-size:.78rem}
 .doc-table-filter[hidden],.doc-definition-filter[hidden]{display:none}
 .doc-table-filter label,.doc-definition-filter label{display:grid;gap:.25rem;font-weight:650;color:var(--color-ink)}

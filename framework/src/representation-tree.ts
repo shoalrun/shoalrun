@@ -81,7 +81,7 @@ export function publicTree(tree: any, representation: 'html' | 'markdown', docum
         element('label', {}, [text('Filter rows'), element('input', { type: 'search', placeholder: 'Search table rows' }, [])]),
         element('span', { className: ['doc-table-count'], role: 'status', 'aria-live': 'polite' }, [])
       ]) : null;
-      return [element('div', { className: ['doc-table'], ...(node.filter ? { 'data-table-filter': '' } : {}) }, [
+      return [element('div', { className: ['doc-table'], ...(node.sort ? { 'data-table-sort': '' } : {}), ...(node.filter ? { 'data-table-filter': '' } : {}) }, [
         ...(filter ? [filter] : []),
         element('div', { className: ['doc-table-scroll', ...(node.sticky ? ['doc-table-sticky'] : [])], ...(node.sticky ? { tabIndex: 0 } : {}) }, table)
       ])];

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 // An explicit package boundary, independent of Git ignores and npm's defaults.
 export function checkPackageInventory(files) {
   const roots = new Set(['dist', 'assets', 'styles', 'templates', 'examples', 'example-configs', 'agent-docs', 'skills', 'schemas', 'adapters']);
-  const documents = new Set(['package.json', 'README.md', 'AUTHORING.md', 'CODE-REFERENCES.md', 'DEPLOYMENT-PROFILES.md', 'CHANGELOG.md', 'LICENSE']);
+  const documents = new Set(['package.json', 'README.md', 'AUTHORING.md', 'ADAPTERS.md', 'CODE-REFERENCES.md', 'DEPLOYMENT-PROFILES.md', 'CHANGELOG.md', 'LICENSE']);
   for (const file of files) {
     const parts = file.split('/');
     assert.ok(documents.has(file) || parts.length > 1 && roots.has(parts[0]), `Unexpected package entry: ${file}`);

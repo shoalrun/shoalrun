@@ -4,13 +4,16 @@ import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { fingerprint, mcpDataPath, mcpRuntimePath } from './mcp-integrity.js';
 import { resolveMcp, type McpConfig } from './mcp-config.js';
+import { openDiscoveryBundle } from './discovery.js';
+import type { DocumentationBackend } from './docs-mcp.js';
+import { discoveryBackend } from './discovery-reader.js';
 
 export const mcpRequestLimit = 65_536;
 export type McpRuntime = McpConfig & { schemaVersion: 1; dataDirectory: string; inventory: Record<string, string>; corpusDigest: string; buildId: string };
 const hex = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
 const fail = (status: number, message: string) => new Response(JSON.stringify({ error: message }), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...(status === 429 ? { 'Retry-After': '1' } : {}) } });
 
-export async function loadMcpRuntime(directory: string): Promise<{ runtime: McpRuntime; directory: string } | undefined> {
+export async function loadMcpRuntime(directory: string): Promise<{ runtime: McpRuntime; directory: string; backend?: DocumentationBackend } | undefined> {
   let raw: string;
   try { raw = await readFile(path.join(directory, mcpRuntimePath), 'utf8'); }
   catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return; throw error; }
@@ -29,10 +32,18 @@ export async function loadMcpRuntime(directory: string): Promise<{ runtime: McpR
   }
   if (runtime.analytics && (typeof runtime.analytics.module !== 'string' || !runtime.analytics.module.startsWith('analytics/lib/') || !runtime.inventory[runtime.analytics.module] || runtime.analytics.clientMetadata !== undefined && typeof runtime.analytics.clientMetadata !== 'boolean' || ['intent', 'conversationIds'].some(key => (runtime.analytics as any)[key] !== undefined && typeof (runtime.analytics as any)[key] !== 'boolean'))) throw new Error('Invalid MCP analytics module inventory');
   if (!runtime.inventory['documents.json'] || !runtime.inventory['search-index.json']) throw new Error('MCP corpus is missing its indexes');
-  return { runtime, directory: root };
+  let backend: DocumentationBackend | undefined;
+  if (runtime.inventory['discovery.json']) {
+    const bundle = await openDiscoveryBundle(root);
+    if (!samePublicationScope(bundle.manifest.publication, runtime.publication)) throw new Error('Discovery bundle publication differs from MCP runtime');
+    backend = discoveryBackend(root, bundle.manifest, bundle.readText);
+  }
+  return { runtime, directory: root, ...(backend ? { backend } : {}) };
 }
 
-export function createMcpHttpHandler(input: { runtime: McpRuntime; directory: string }) {
+const samePublicationScope = (a: McpConfig['publication'], b: McpConfig['publication']) => ['product', 'channel', 'version', 'language'].every(key => a[key as keyof typeof a] === b[key as keyof typeof b]);
+
+export function createMcpHttpHandler(input: { runtime: McpRuntime; directory: string; backend?: DocumentationBackend }) {
   let active = 0;
   let publicDocuments: Promise<Array<{ id: string; sections?: Array<{ id: string }> }>> | undefined;
   const resource = async (id: unknown, section: unknown) => {
@@ -52,8 +63,8 @@ export function createMcpHttpHandler(input: { runtime: McpRuntime; directory: st
     if (origin && !(runtime.allowedOrigins.includes(origin) || loopback && origin === url.origin)) return fail(403, 'MCP Origin is not allowed');
     const cors: Record<string, string> = origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin', 'Access-Control-Expose-Headers': 'MCP-Protocol-Version, Mcp-Session-Id' } : {};
     if (url.pathname !== runtime.path) return fail(404, 'Unknown MCP endpoint');
-    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': ['Content-Type', 'Accept', 'MCP-Protocol-Version', 'MCP-Session-Id', ...(runtime.analytics?.consent ? [runtime.analytics.consent.header] : [])].join(', ') } });
-    if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...cors, Allow: 'POST, OPTIONS' } });
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Cache-Control': 'no-store', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': ['Content-Type', 'Accept', 'MCP-Protocol-Version', 'MCP-Session-Id', ...(runtime.analytics?.consent ? [runtime.analytics.consent.header] : [])].join(', ') } });
+    if (request.method !== 'POST') return new Response(null, { status: 405, headers: { ...cors, 'Cache-Control': 'no-store', Allow: 'POST, OPTIONS' } });
     if (active >= 8) return fail(429, 'MCP request capacity exceeded');
     active++;
     let analytics: McpAnalyticsAdapter | undefined;
@@ -80,7 +91,7 @@ export function createMcpHttpHandler(input: { runtime: McpRuntime; directory: st
       const consent = runtime.analytics?.consent;
       const permitted = !consent || request.headers.get(consent.header) === consent.value;
       if (permitted) await attemptAnalytics(async () => { analytics = await loadAnalytics(); });
-      server = createDocsMcpServer(input.directory, runtime.publication, analytics ? { clientMetadata: runtime.analytics?.clientMetadata === true, buildId: runtime.buildId, capture: event => nativeCapture ? undefined : analytics!.capture(event) } : undefined, !!consent && !permitted);
+      server = createDocsMcpServer(input.directory, runtime.publication, analytics ? { clientMetadata: runtime.analytics?.clientMetadata === true, buildId: runtime.buildId, capture: event => nativeCapture ? undefined : analytics!.capture(event) } : undefined, !!consent && !permitted, input.backend);
       if (analytics?.instrument) await attemptAnalytics(async () => {
         nativeCapture = await analytics!.instrument!(server!, {
           buildId: runtime.buildId, publication: runtime.publication,

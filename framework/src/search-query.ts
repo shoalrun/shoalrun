@@ -20,13 +20,14 @@ function excerpt(value: string, terms: string[]): string {
   return `${start ? '…' : ''}${value.slice(start, end).trim()}${end < value.length ? '…' : ''}`;
 }
 
-export async function queryBuiltSite(directory: string, query: string, options: SearchOptions = {}) {
+export async function queryBuiltSite(directory: string, query: string, options: SearchOptions = {}, reader?: (relativePath: string) => Promise<string>) {
+  const readIndex = (name: string) => reader ? reader(name) : readFile(path.join(directory, name), 'utf8');
   if (!query.trim()) throw new Error('Search query must be nonempty text');
   const limit = options.limit ?? 8;
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error('Search limit must be an integer from 1 to 100');
   let compiled: TermIndex | undefined;
   try {
-    const value = JSON.parse(await readFile(path.join(directory, 'search-terms.json'), 'utf8'));
+    const value = JSON.parse(await readIndex('search-terms.json'));
     if (!isTermIndex(value)) throw new Error('Unsupported precompiled search index');
     compiled = value;
   } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
@@ -43,7 +44,7 @@ export async function queryBuiltSite(directory: string, query: string, options: 
     // the compiled postings. The compatible excerpt index is already published.
     const snippets = new Map<string, string>();
     try {
-      const legacy: SearchIndex = JSON.parse(await readFile(path.join(directory, 'search-index.json'), 'utf8'));
+      const legacy: SearchIndex = JSON.parse(await readIndex('search-index.json'));
       if (legacy.schemaVersion !== 1 || !Array.isArray(legacy.documents)) throw new Error('Unsupported search excerpt index');
       for (const doc of legacy.documents) if (doc.variant === variants[0] && typeof doc.text === 'string') snippets.set(doc.id, doc.text);
     } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
@@ -58,7 +59,7 @@ export async function queryBuiltSite(directory: string, query: string, options: 
     }) };
   }
   let index: SearchIndex;
-  try { index = JSON.parse(await readFile(path.join(directory, 'search-index.json'), 'utf8')); }
+  try { index = JSON.parse(await readIndex('search-index.json')); }
   catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') throw new Error(`No search-index.json in ${directory}; build with the lexical provider or custom search index enabled`);
     throw error;

@@ -1,0 +1,47 @@
+---
+id: guide.billing
+title: Billing help
+summary: Find invoices and request a refund for your workspace.
+slug: /
+audiences: [customer, internal]
+standaloneSections:
+  - { id: refunds, context: section }
+updated: 2026-11-13
+---
+
+Use this guide to manage payments for your workspace.
+
+## Find an invoice
+
+Open **Settings → Billing → Invoices** and choose the payment date.
+
+<ForFacet audience="internal">
+
+<Callout type="warning">
+
+**Company Internal Content**
+
+Before escalating a missing invoice, inspect the billing worker's retry queue.
+The synthetic verification marker for this example is `INTERNAL_RETRY_QUEUE`.
+
+</Callout>
+
+</ForFacet>
+
+## Request a refund <Anchor id="refunds" />
+
+The workspace owner can open **Settings → Billing → Contact support** and provide
+the invoice number. Support confirms eligibility before issuing a refund.
+
+<ForFacet audience="internal">
+
+<Callout type="warning">
+
+**Company Internal Content**
+
+Record the queue inspection result in the internal support case before replaying
+a billing event. The synthetic verification marker is `INTERNAL_BILLING_REPLAY`.
+
+</Callout>
+
+</ForFacet>

@@ -2,20 +2,20 @@
 
 Shoalrun 1.x is the stable release line. This checklist describes release preparation; checked source and a successful build are not evidence that a package has been published or a site deployed.
 
-## 1.2.1 release scope
+## 1.3.0 release scope
 
-This patch fixes source-only HTML and JSX/MDX comments in authored pages and
-snippets. Preserve comments for repository tools, omit them from published
-representations, and keep commented links, components, and file dependencies
-inactive. Retain the pinned documentation snapshot and verify package and source
-provenance separately from any website deployment.
+Add sortable tables, data-only discovery bundle export, supported Node MCP
+embedding, a Python reference serving adapter, and adapter conformance checks.
+Publish the serving decision guide, contract reference, runtime guides, and
+fictional two-audience example with the matching documentation snapshot.
+Preserve the existing built-in MCP and Content REST interfaces.
 
 ## Coordinated release command
 
 Run from the framework repository with the documentation checkout beside it:
 
 ```sh
-npm run release -- 1.2.1
+npm run release -- 1.3.0
 ```
 
 This prepares versions, builds a bootstrap compiler, exports and imports the

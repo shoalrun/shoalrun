@@ -1,5 +1,79 @@
 # Changelog
 
+## 1.3.0 — 2026-11-15
+
+Sortable tables and flexible content serving.
+
+### Sort tables by column
+
+Add `sort` to a `<Table>` to let readers sort its columns in ascending or
+descending order. It works alongside filtering and sticky headings, with
+keyboard controls and screen-reader sort announcements. Numbers sort by value;
+text uses natural order, so “Item 2” comes before “Item 10.” Sort indicators
+follow the site's theme. Markdown and application exports keep all rows in
+their original source order.
+
+Existing tables keep their behavior unless you enable `sort`.
+
+### Serve read-only MCP from your own backend
+
+Shoalrun can now export the documentation data an MCP server needs separately
+from the website. Run `shoalrun mcp export site-dist --out discovery-bundle`
+after building an MCP-enabled site. The resulting **discovery bundle** contains
+the selected documentation, search data and a versioned manifest; it contains
+no server code or executable analytics.
+
+Use the new `createMcpHandler` export from `@shoalrun/cli/mcp/server` to mount
+read-only MCP in an existing Node application. Your application owns the HTTP
+listener, routing and authentication. A published schema and adapter guide
+also let you implement a server in another language.
+
+### Serve with Python, or implement another adapter
+
+The included [Python reference adapter](adapters/serving/python/README.md) can
+serve MCP, the existing Content REST API, or both. It also supports MCP over
+stdio. Node is required to build and export documentation; the Python server
+doesn't require Node to run.
+
+The packaged conformance checker compares a running MCP adapter with its
+discovery bundle. It can also check Content REST when supplied a content export.
+It requires MCP; check content-only integrations against the existing
+[Content REST contract](schemas/content-rest.openapi.json).
+See [Serving adapters](ADAPTERS.md) for the contracts,
+embedding example and checker commands.
+
+### Which output do you need?
+
+| What you want to do | What to use |
+| --- | --- |
+| Publish a documentation website | Build the site as usual. |
+| Run MCP with `shoalrun serve` or Shoalrun's generated Vercel endpoint | Use the MCP-enabled site build. It already includes the data; no separate discovery export is needed. |
+| Embed MCP in your Node backend | Export a discovery bundle and pass it to `createMcpHandler`. |
+| Serve MCP through Python or another custom adapter | Export a discovery bundle for that adapter. |
+| Show documentation inside your application | Use a content export with the existing static client or Content REST API. In-app content alone doesn't need a discovery bundle. |
+
+If an independent server provides both MCP and in-app content, give it both a
+discovery bundle and a content export. These serve different reading tasks:
+discovery supports documentation search and contextual reads; content exports
+identify resources reviewed for use inside an application.
+
+The [two-audience example](examples/dual-audience-serving/README.md) shows how
+one source can produce separate selected builds and an in-app export. Its
+customer/internal labels are example facet choices, not built-in roles.
+Audience selection happens at build/export time. The host supplies access
+controls; these changes don't add authentication or automatically identify
+unmarked private prose. Existing project audits can enforce a team's marking
+conventions.
+
+### Upgrade action
+
+Existing websites, built-in MCP endpoints and Content REST integrations need
+no configuration migration. Upgrade the CLI and rebuild the outputs you deploy.
+Enable table sorting where wanted;
+export a discovery bundle only when using an embedded or independent MCP
+server. Keep each audience's artifacts separate and replace complete bundles
+when publishing updates.
+
 ## 1.2.1 — 2026-11-11
 
 - Allow source-only HTML (`<!-- … -->`) and JSX/MDX (`{/* … */}`) comments

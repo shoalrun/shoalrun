@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readCodeReference } from './code-reference-model.js';
+import { exportDiscoveryBundle } from './discovery.js';
 import { runExportCommand, exportHelp } from './content-export-command.js';
 import { cliHelp, docsHelp, skillsHelp, runSkillsCommand } from './cli-discovery.js';
 import { compareDocumentSnapshots } from './document-sync.js';
@@ -94,6 +95,10 @@ try {
     process.stdout.write(command === 'docs' ? docsHelp : skillsHelp);
   } else if (command === 'skills') {
     process.stdout.write(await runSkillsCommand([subcommand, ...rest].filter((value): value is string => value !== undefined)));
+  } else if (command === 'mcp') {
+    if (subcommand !== 'export' || rest.length !== 3 || rest[1] !== '--out' || !rest[0] || rest[0].startsWith('--') || !rest[2] || rest[2].startsWith('--')) throw new Error('Usage: shoalrun mcp export <built-site> --out <bundle-directory>');
+    const manifest = await exportDiscoveryBundle(rest[0], rest[2]);
+    process.stdout.write(JSON.stringify({ status: 'ok', revision: manifest.revision, publication: manifest.publication, documents: manifest.documents.length }, null, 2) + '\n');
   } else if (command === 'references') {
     if (subcommand !== 'check' || rest.length !== 1) throw new Error('Usage: shoalrun references check <snapshot.json>');
     const snapshot = await readCodeReference(path.resolve(rest[0]));

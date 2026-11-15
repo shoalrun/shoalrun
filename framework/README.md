@@ -318,6 +318,21 @@ Heading-derived section IDs are the default. Optional explicit IDs preserve refe
 
 See the [content-delivery example](examples/content-delivery/README.md) for resource selection, instance-safe HTML mounting, and a complete local preview. The example also runs the REST adapter and demonstrates `openRestContentSource` with the same reading interface. See the [OpenAPI contract](schemas/content-rest.openapi.json) for the HTTP API. Authentication, search, and production hosting remain application concerns.
 
+## Write a serving adapter
+
+Portable discovery bundles let an independent MCP server consume selected
+Markdown, publication metadata and a portable search feed without Node at runtime.
+Build an MCP-enabled site, then run `shoalrun mcp export site-dist --out discovery-bundle`.
+The built-in Node handler can also be embedded through `@shoalrun/cli/mcp/server`.
+Keep each audience bound to its own bundle and handler.
+
+The [serving adapter contract](ADAPTERS.md) separates documentation discovery from
+the existing in-app content export and REST contracts. See the
+[dual-audience example](examples/dual-audience-serving/README.md) for customer and
+internal builds plus a separately filtered customer application export, and the
+[Python reference adapter](adapters/serving/python/README.md) for an independent runtime.
+Serving adapters require Shoalrun 1.3.0 or newer. Existing Node serving remains supported.
+
 ## Publish discovery files
 
 Set `site.origin` to the HTTPS origin (for example, `https://example.github.io`)

@@ -299,10 +299,10 @@ export function transformMdx(tree: unknown, current: Document, registry: Map<str
       if (node.name === 'Folder' || node.name === 'File') throw new Error(`${sourceFile}: <${node.name}> must be inside <FileTree>`);
       if (node.name === 'Table') {
         const attributes = node.attributes ?? [];
-        if (node.type !== 'mdxJsxFlowElement' || attributes.some((item) => item.type !== 'mdxJsxAttribute' || !['filter', 'sticky'].includes(item.name) || item.value !== null) || new Set(attributes.map((item) => item.name)).size !== attributes.length) throw new Error(`${sourceFile}: <Table> only accepts bare filter and sticky attributes`);
+        if (node.type !== 'mdxJsxFlowElement' || attributes.some((item) => item.type !== 'mdxJsxAttribute' || !['filter', 'sticky', 'sort'].includes(item.name) || item.value !== null) || new Set(attributes.map((item) => item.name)).size !== attributes.length) throw new Error(`${sourceFile}: <Table> only accepts bare filter, sticky, and sort attributes`);
         const children = childrenOf(node.children ?? [], scope, stack, sourceFile);
         if (children.length !== 1 || children[0].type !== 'table') throw new Error(`${sourceFile}: <Table> needs exactly one Markdown table`);
-        return { type: 'docTable', filter: attributes.some((item) => item.name === 'filter'), sticky: attributes.some((item) => item.name === 'sticky'), children };
+        return { type: 'docTable', sort: attributes.some((item) => item.name === 'sort'), filter: attributes.some((item) => item.name === 'filter'), sticky: attributes.some((item) => item.name === 'sticky'), children };
       }
       if (node.name === 'CollapsibleGroup') {
         if (node.type !== 'mdxJsxFlowElement' || node.attributes?.length || !node.children?.length || node.children.some(child => child.type !== 'mdxJsxFlowElement' || child.name !== 'Collapsible')) throw new Error(`${sourceFile}: <CollapsibleGroup> needs direct <Collapsible> children and no attributes`);

@@ -43,6 +43,7 @@ Start and build:
   init [directory] [--starter minimal|api-docs|showcase]
   build [config] [output] [--profile FILE]
   export [config] --out DIRECTORY [--target NAME] [--profile FILE]
+  mcp export <built-site> --out DIRECTORY
   dev [config] [output] [--profile FILE] [--port PORT]
   serve <site-directory> [--host HOST] [--port PORT]
   check [config] [--json]

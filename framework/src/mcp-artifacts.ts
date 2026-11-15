@@ -9,6 +9,7 @@ import { fingerprint, mcpRuntimePath, mcpDataPath } from './mcp-integrity.js';
 import { searchIndex } from './content.js';
 import { resolveMcp } from './mcp-config.js';
 import type { ArtifactPage } from './artifact-bundle.js';
+import { buildDiscoveryArtifacts } from './discovery.js';
 
 export async function addMcpArtifacts(artifacts: Map<string, string | Buffer>, config: any, manifest: any, rendered: ArtifactPage[], headers: Record<string, unknown>, analyticsModule?: string) {
   const mcp = resolveMcp(config.mcp);
@@ -60,6 +61,8 @@ export async function addMcpArtifacts(artifacts: Map<string, string | Buffer>, c
     if (content === undefined || fingerprint(content) !== resource.digest) throw new Error(`Missing or inconsistent MCP resource: ${resource.markdownUrl}`);
     put(resource.markdownUrl.slice(1), content);
   }
+  const data = new Map(Object.keys(inventory).map(name => [name, artifacts.get(`${mcpDataPath}/${name}`)!]));
+  for (const [name, bytes] of buildDiscoveryArtifacts(mcp.publication, docs, data)) put(name, bytes);
   if (mcp.analytics) {
     if (!analyticsModule) throw new Error('Missing MCP analytics module');
     const temporary = await mkdtemp(path.join(os.tmpdir(), 'shoalrun-mcp-adapter-'));

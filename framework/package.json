@@ -17,7 +17,8 @@
     "./*": "./*",
     "./components": "./dist/components.js",
     "./content/server": "./dist/content-rest-server.js",
-    "./pdf/server": "./dist/pdf-http.js"
+    "./pdf/server": "./dist/pdf-http.js",
+    "./mcp/server": "./dist/mcp-server.js"
   },
   "files": [
     "dist",
@@ -52,7 +53,11 @@
     "!**/.git/**",
     "!**/.vercel/**",
     "!**/node_modules/**",
-    "!**/.shoalrun/**"
+    "!**/.shoalrun/**",
+    "schemas/discovery.schema.json",
+    "adapters/serving",
+    "!adapters/serving/**/test_*.py",
+    "ADAPTERS.md"
   ],
   "bin": {
     "shoalrun": "./dist/cli.js"

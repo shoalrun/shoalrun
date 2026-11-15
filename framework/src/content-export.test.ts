@@ -308,14 +308,14 @@ test('one authored edit updates both the website and application export', async 
 
 test('native static output keeps disclosure and definition content without hidden controls', async t => {
   const f = await fixture(t);
-  const content = `<Callout type="warning">\nReview permissions before continuing.\n</Callout>\n\n<Tooltip label="Quota">100 requests</Tooltip>\n\n<InfoHint label="Allowance">\n\n100 requests per workspace.\n\n</InfoHint>\n\n<Table filter sticky>\n\n| Key | Value |\n| --- | --- |\n| Limit | 100 |\n\n</Table>\n\n<DefinitionList filter>\n<Term>Budget</Term>\n<Definition>100 requests for each workspace.</Definition>\n</DefinitionList>\n\n<Collapsible title="More details">\n\nPermissions apply to every request.\n\n</Collapsible>\n`;
+  const content = `<Callout type="warning">\nReview permissions before continuing.\n</Callout>\n\n<Tooltip label="Quota">100 requests</Tooltip>\n\n<InfoHint label="Allowance">\n\n100 requests per workspace.\n\n</InfoHint>\n\n<Table sort filter sticky>\n\n| Key | Value |\n| --- | --- |\n| Limit | 100 |\n\n</Table>\n\n<DefinitionList filter>\n<Term>Budget</Term>\n<Definition>100 requests for each workspace.</Definition>\n</DefinitionList>\n\n<Collapsible title="More details">\n\nPermissions apply to every request.\n\n</Collapsible>\n`;
   await writeFile(path.join(f.root, 'content/keys.mdx'), page('guide.keys', content));
   await exportContent(f.config, f.output, { target: 'app-help' });
   const doc = (await manifest(f.output)).resources.find((doc: any) => doc.ref.documentId === 'guide.keys');
   for (const format of ['html', 'markdown']) {
     const body = await readFile(path.join(f.output, doc.representations[format].path), 'utf8');
     for (const phrase of ['Review permissions', '100 requests per workspace', 'Budget', 'Permissions apply']) assert.ok(body.includes(phrase), `${format}: ${phrase}`);
-    assert.doesNotMatch(body, /\bhidden\b|type="search"|data-table-filter|data-definition-filter/);
+    assert.doesNotMatch(body, /\bhidden\b|type="search"|data-table-filter|data-table-sort|data-definition-filter/);
   }
 });
 

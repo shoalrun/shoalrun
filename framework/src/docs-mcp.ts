@@ -6,7 +6,20 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 import { bundledDocumentation, DocumentationError, documentationFailure, getDocumentationOutline, getDocumentationSection, getDocumentationPage, listDocumentationPublications, searchDocumentation } from './documentation-core.js';
 
-export function createDocsMcpServer(directory = bundledDocumentation, publication?: { product?: string; channel: string; version: string; language: string }, analytics?: { clientMetadata?: boolean; buildId: string; capture(event: McpAnalyticsEvent): unknown }, discardAnalyticsArguments = false) {
+export type DocumentationBackend = {
+  searchDescription?: string;
+  publications(options: any): Promise<object>;
+  search(query: string, options: any): Promise<object>;
+  page(id: string, options: any): Promise<object>;
+  outline(id: string, options: any): Promise<object>;
+  section(id: string, section: string, options: any): Promise<object>;
+};
+
+export function createDocsMcpServer(directory = bundledDocumentation, publication?: { product?: string; channel: string; version: string; language: string }, analytics?: { clientMetadata?: boolean; buildId: string; capture(event: McpAnalyticsEvent): unknown }, discardAnalyticsArguments = false, backend?: DocumentationBackend) {
+  const operations: DocumentationBackend = backend ?? {
+    publications: options => listDocumentationPublications(directory, options), search: (query, options) => searchDocumentation(directory, query, options),
+    page: (id, options) => getDocumentationPage(directory, id, options), outline: (id, options) => getDocumentationOutline(directory, id, options), section: (id, section, options) => getDocumentationSection(directory, id, section, options),
+  };
   const server = new McpServer({ name: 'shoalrun-docs', version: '0.0.0' }, { maxToolInputElements: 1024 });
   const scope = <T extends { product?: string; channel?: string; version?: string; language?: string }>(filters: T): T => {
     if (!publication) return filters;
@@ -56,25 +69,25 @@ export function createDocsMcpServer(directory = bundledDocumentation, publicatio
     description: 'Discover available product/channel/version/language coordinates before searching. Returns one compact page and concise product defaults; follow nextOffset for more. Products have independent versions. Preserve the selected product and publication coordinates in subsequent search and read calls. This endpoint lists only its published scope.',
     inputSchema: schema(z.object({ ...options, maxTokens: z.number().int().min(256).max(100_000).default(2048), limit: z.number().int().min(1).max(100).default(20), offset: z.number().int().min(0).default(0) }).strict()),
     annotations,
-  }, (filters, context) => respond('get_publications', context, () => listDocumentationPublications(directory, { ...scope(filters), ...(publication ? { publication } : {}) })));
+  }, (filters, context) => respond('get_publications', context, () => operations.publications({ ...scope(filters), ...(publication ? { publication } : {}) })));
   server.registerTool('search_docs', {
-    description: 'Search the documentation by keyword. Use get_publications to discover product/version scope when unknown. Partial fallback favors field relevance among results within one meaningful term of the best coverage (at least two matched). Complete lexical matches normally precede partial fallback; stronger near-complete matches can outrank body-only complete matches (matchMode: mixed). Search covers titles, summaries, headings, and bounded article text. For each chosen result, call read.tool with read.arguments exactly, retaining product and all publication coordinates. Section recommendations require an author declaration of self-contained content. The result markdownUrl fetches the recommended section or full page; pageMarkdownUrl is always the full-page fallback. Do not guess a section ID or request an outline first.',
+    description: operations.searchDescription ?? 'Search the documentation by keyword. Use get_publications to discover product/version scope when unknown. Partial fallback favors field relevance among results within one meaningful term of the best coverage (at least two matched). Complete lexical matches normally precede partial fallback; stronger near-complete matches can outrank body-only complete matches (matchMode: mixed). Search covers titles, summaries, headings, and bounded article text. For each chosen result, call read.tool with read.arguments exactly, retaining product and all publication coordinates. Section recommendations require an author declaration of self-contained content. The result markdownUrl fetches the recommended section or full page; pageMarkdownUrl is always the full-page fallback. Do not guess a section ID or request an outline first.',
     inputSchema: schema(z.object({ query: z.string(), limit: z.number().int().min(1).max(100).default(8), ...options }).strict()),
     annotations,
-  }, ({ query, ...filters }, context) => respond('search_docs', context, () => searchDocumentation(directory, query, scope(filters))));
+  }, ({ query, ...filters }, context) => respond('search_docs', context, () => operations.search(query, scope(filters))));
   server.registerTool('get_page', {
     description: 'Read a published Markdown page by the stable document ID returned from search_docs. Retain its product/channel/version/language coordinates; IDs can repeat across products. Includes all reader-marked sections. Check budget.truncated; increase maxTokens if needed.',
     inputSchema: schema(z.object({ id: z.string(), ...options }).strict()),
     annotations,
-  }, ({ id, ...filters }, context) => respond('get_page', context, () => getDocumentationPage(directory, id, scope(filters))));
+  }, ({ id, ...filters }, context) => respond('get_page', context, () => operations.page(id, scope(filters))));
   server.registerTool('get_outline', {
     description: 'List top-level Markdown sections, exact digests, sizes, and fetch URLs for a page. IDs can change on rename or reorder; retain publication and parent digest when citing.',
     inputSchema: schema(z.object({ id: z.string(), ...options }).strict()), annotations,
-  }, ({ id, ...filters }, context) => respond('get_outline', context, () => getDocumentationOutline(directory, id, scope(filters))));
+  }, ({ id, ...filters }, context) => respond('get_outline', context, () => operations.outline(id, scope(filters))));
   server.registerTool('get_section', {
     description: 'Read one complete Markdown section by page ID and section ID from get_outline. Includes parent preamble and all nested reader-marked content; other sections may contain prerequisites. Increase maxTokens if it does not fit; never truncates blocks.',
     inputSchema: schema(z.object({ id: z.string(), section: z.string(), ...options }).strict()), annotations,
-  }, ({ id, section, ...filters }, context) => respond('get_section', context, () => getDocumentationSection(directory, id, section, scope(filters))));
+  }, ({ id, section, ...filters }, context) => respond('get_section', context, () => operations.section(id, section, scope(filters))));
   return server;
 }
 
