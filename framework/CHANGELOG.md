@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.1 — 2026-11-18
 
 - **Find text in inactive tabs.** Browser Find (Ctrl+F / Cmd+F) now reveals the
   tab containing a match in supporting browsers. Keyboard controls, synchronized

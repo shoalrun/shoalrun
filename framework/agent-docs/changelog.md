@@ -16,11 +16,19 @@ Navigation section: [Project](https://www.shoalrun.com/.well-known/shoalrun/navi
 
 Breadcrumbs: [Project](https://www.shoalrun.com/status.md) > Changelog > All changes
 
-**Updated: 2026-11-15.**
+**Updated: 2026-11-18.**
 
 Updates to Shoalrun and its documentation. Each entry identifies the affected versions and any upgrade steps. Earlier entries retain their private-prototype release context.
 
 ## Latest changes
+
+- 2026-11-18
+
+  Version 1.3.1
+
+  [Find text in inactive tabs](https://www.shoalrun.com/changelog/tabs-find.md)
+
+  Browser Find reveals matching tabs in supporting browsers, and development tooling includes a Picomatch security fix.
 
 - 2026-11-15
 

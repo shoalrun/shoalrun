@@ -16,7 +16,7 @@ Navigation section: [Reference](https://www.shoalrun.com/.well-known/shoalrun/na
 
 Breadcrumbs: [Reference](https://www.shoalrun.com/cli.md) > Components > Tabs
 
-**Updated: 2026-11-05.**
+**Updated: 2026-11-18.**
 
 `<Tabs>` presents alternate views, such as two output formats. Use it only when the choices are truly alternatives; a normal heading sequence is easier to read when readers need every section.
 
@@ -103,6 +103,14 @@ Import the JavaScript client in your application.
 Import the Python client in your application.
 
 `sync` names use up to 64 letters, numbers, dashes, or underscores, starting with a letter or number. Synchronization follows reader choices within this page; it doesn't store a cross-page preference or move focus to another group. Markdown still includes every tab.
+
+## Find text in an inactive tab
+
+Since 1.3.1
+
+With JavaScript enabled, browser Find (Ctrl+F / Cmd+F) can reveal text inside an inactive tab in browsers that support automatic reveal of hidden content. A match selects the tab containing it. Other synchronized groups keep their selections, and keyboard focus stays where it was.
+
+Browsers without this support search the selected tab's text. Select another tab to search its content. Without JavaScript, all panels remain visible and searchable.
 
 ## HTML, Markdown, and agents
 
