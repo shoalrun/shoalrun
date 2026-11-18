@@ -1,4 +1,5 @@
 const groups = new Map();
+const searchablePanels = 'onbeforematch' in document;
 const synchronize = (source, value) => {
   const key = source.dataset.tabSync;
   if (!key) return;
@@ -26,13 +27,33 @@ for (const root of document.querySelectorAll('.doc-tabs[data-tabs]')) {
   });
 
   let current = -1;
+  // Preserve the tallest panel's size while until-found skips its contents.
+  if (searchablePanels && root.hasAttribute('data-equal-height')) {
+    const measure = () => {
+      for (const panel of panels) {
+        const previous = panel.style.contentVisibility;
+        const alignment = panel.style.alignSelf;
+        panel.style.contentVisibility = 'visible';
+        panel.style.alignSelf = 'start';
+        const style = getComputedStyle(panel);
+        const height = panel.getBoundingClientRect().height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth);
+        panel.style.containIntrinsicBlockSize = `${height}px`;
+        panel.style.contentVisibility = previous;
+        panel.style.alignSelf = alignment;
+      }
+    };
+    new ResizeObserver(measure).observe(root);
+    root.addEventListener('load', measure, true);
+    document.fonts?.ready.then(measure);
+  }
   const activate = (index, focus = false, interaction = false) => {
     const changed = current !== index;
     tabs.forEach((tab, at) => {
       const selected = at === index;
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
-      panels[at].hidden = !selected;
+      if (selected) panels[at].removeAttribute('hidden');
+      else panels[at].setAttribute('hidden', searchablePanels ? 'until-found' : '');
     });
     if (focus) tabs[index].focus();
     current = index;
@@ -46,6 +67,9 @@ for (const root of document.querySelectorAll('.doc-tabs[data-tabs]')) {
   groups.set(root, { tabs, panels, activate });
   activate(0);
   tabs.forEach((tab, index) => {
+    panels[index].addEventListener('beforematch', event => {
+      if (event.target === panels[index]) activate(index);
+    });
     tab.addEventListener('click', event => {
       event.preventDefault();
       activate(index, false, true);

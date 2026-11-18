@@ -555,6 +555,7 @@ th[aria-sort=ascending] .doc-table-sort-down,th[aria-sort=descending] .doc-table
 .content .doc-tabpanel{padding:1rem;min-width:0;scroll-margin-top:1.5rem}
 .content .doc-tabpanel+.doc-tabpanel{border-top:1px solid var(--color-border-soft)}
 .content .doc-tabs.is-enhanced .doc-tabpanel+.doc-tabpanel{border-top:0}
+.content .doc-tabs.is-enhanced>.doc-tabpanel[hidden="until-found"]{display:block!important;position:absolute;padding:0;border:0}
 .content .doc-tabpanel>:last-child{margin-bottom:0}
 .content .doc-tabs.is-enhanced .tab-fallback-heading{display:none}
 /* equalHeight: every panel shares one grid cell, so the group is as tall as its tallest panel and never jumps between tabs. */
@@ -562,8 +563,9 @@ th[aria-sort=ascending] .doc-table-sort-down,th[aria-sort=descending] .doc-table
 .content .doc-tabs.is-enhanced[data-equal-height]>.doc-tablist{grid-row:1}
 .content .doc-tabs.is-enhanced[data-equal-height]>.doc-tabpanel{grid-row:2;grid-column:1}
 .content .doc-tabs.is-enhanced[data-equal-height]>.doc-tabpanel[hidden]{display:block!important;visibility:hidden}
+.content .doc-tabs.is-enhanced[data-equal-height]>.doc-tabpanel[hidden="until-found"]{position:static;padding:1rem;visibility:visible}
 @media print{
-  .content .doc-tabs .doc-tabpanel[hidden]{display:block!important}
+  .content .doc-tabs.is-enhanced .doc-tabpanel[hidden]{display:block!important;position:static;padding:1rem;content-visibility:visible!important}
   .content .doc-tabs[data-equal-height]{display:block!important}
   .content .doc-tabs[data-equal-height]>.doc-tabpanel[hidden]{visibility:visible!important}
   .content .doc-tabs .tab-fallback-heading{display:block!important}

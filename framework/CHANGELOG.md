@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Find text in inactive tabs.** Browser Find (Ctrl+F / Cmd+F) now reveals the
+  tab containing a match in supporting browsers. Keyboard controls, synchronized
+  selections, equal-height layouts, and printing retain their expected behavior.
+  No authoring changes are required.
+- **Fix a development-tool vulnerability.** Patched Picomatch to address
+  **CVE-2026-112366**, preventing excessive regex backtracking from crafted
+  repeated-wildcard patterns. The fix covers development documentation
+  validation tools.
+
 ## 1.3.0 — 2026-11-15
 
 Sortable tables and flexible content serving.

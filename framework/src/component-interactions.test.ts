@@ -11,7 +11,7 @@ import { compile } from './compiler.js';
 import { serveSite } from './server.js';
 import { parse, transformMdx } from './content.js';
 
-const pair = (label: string, sync = '', second = 'Python', value = 'py') => `<Tabs label="${label}" ${sync ? `sync="${sync}"` : ''}>\n<Tab label="JavaScript" value="js">\n${label} JavaScript content.\n</Tab>\n<Tab label="${second}" value="${value}">\n${label} ${second} content.\n</Tab>\n</Tabs>`;
+const pair = (label: string, sync = '', second = 'Python', value = 'py', equalHeight = false) => `<Tabs label="${label}" ${equalHeight ? 'equalHeight' : ''} ${sync ? `sync="${sync}"` : ''}>\n<Tab label="JavaScript" value="js">\n${label} JavaScript content.\n</Tab>\n<Tab label="${second}" value="${value}">\n${label} ${second} content.\n${equalHeight ? '\nExtra paragraph.\n'.repeat(8) : ''}</Tab>\n</Tabs>`;
 
 test('component controls preserve output, synchronize only matching groups, and work with keyboard and fallback', async t => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'shoalrun-component-controls-'));
@@ -23,7 +23,7 @@ test('component controls preserve output, synchronize only matching groups, and 
   await writeFile(configFile, YAML.stringify(config));
   await writeFile(path.join(directory, 'content/example.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480"><rect width="960" height="480" fill="green"/></svg>');
   const header = '---\nid: guide.welcome\ntitle: Component controls\nsummary: Exercise native and enhanced controls.\nslug: /\n---\n\n';
-  const body = `<FileTree controls>\n<Folder name="project">\n<File name="README.md" />\n<Folder name="content" collapsed>\n<File name="guide.mdx" href="/docs/install" />\n</Folder>\n</Folder>\n</FileTree>\n\n<CollapsibleGroup>\n<Collapsible title="First detail">\nFirst complete body.\n</Collapsible>\n<Collapsible title="Second detail">\nSecond complete body.\n</Collapsible>\n</CollapsibleGroup>\n\n${pair('Install', 'language')}\n\n${pair('Use', 'language')}\n\n${pair('Other choices', 'language', 'Go', 'go')}\n\n${pair('Independent')}\n\n<Image src="./example.svg" alt="A green illustration" caption="Full image caption." expand />\n`;
+  const body = `<FileTree controls>\n<Folder name="project">\n<File name="README.md" />\n<Folder name="content" collapsed>\n<File name="guide.mdx" href="/docs/install" />\n</Folder>\n</Folder>\n</FileTree>\n\n<CollapsibleGroup>\n<Collapsible title="First detail">\nFirst complete body.\n</Collapsible>\n<Collapsible title="Second detail">\nSecond complete body.\n</Collapsible>\n</CollapsibleGroup>\n\n${pair('Install', 'language')}\n\n${pair('Use', 'language')}\n\n${pair('Other choices', 'language', 'Go', 'go')}\n\n${pair('Independent', '', 'Python', 'py', true)}\n\n<Image src="./example.svg" alt="A green illustration" caption="Full image caption." expand />\n`;
   await writeFile(path.join(directory, 'content/welcome.mdx'), header + body);
   const output = path.join(directory, 'site');
   await compile(configFile, output);
@@ -51,6 +51,28 @@ test('component controls preserve output, synchronize only matching groups, and 
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-tab-value')), 'js');
   await (await tabRoots[3].$('[data-tab-value="py"]'))!.click();
   assert.deepEqual(await selected(), ['JavaScript', 'JavaScript', 'JavaScript', 'Python']);
+  // Native fragment navigation uses the same until-found reveal algorithm as Find.
+  const hiddenPanel = await tabRoots[0].$('.doc-tabpanel[hidden]');
+  const hiddenId = await hiddenPanel!.evaluate(node => node.id);
+  assert.equal(await hiddenPanel!.evaluate(node => node.getAttribute('hidden')), 'until-found');
+  assert.equal(await hiddenPanel!.evaluate(node => getComputedStyle(node).display), 'block');
+  await hiddenPanel!.evaluate(node => node.addEventListener('beforematch', () => node.setAttribute('data-native-reveal', 'true')));
+  await page.evaluate(id => { location.hash = id; }, hiddenId);
+  await page.waitForFunction(() => document.querySelector('.doc-tabs [aria-selected="true"]')?.textContent === 'Python');
+  assert.deepEqual(await selected(), ['Python', 'JavaScript', 'JavaScript', 'Python'], 'search and fragment reveals select only the matching group');
+  assert.equal(await hiddenPanel!.evaluate(node => node.hasAttribute('hidden')), false);
+  assert.equal(await hiddenPanel!.evaluate(node => node.getAttribute('data-native-reveal')), 'true', 'browser itself reveals until-found content');
+  await (await tabRoots[0].$('[data-tab-value="js"]'))!.click();
+  await hiddenPanel!.evaluate(node => node.dispatchEvent(new Event('beforematch', { bubbles: true })));
+  assert.deepEqual(await selected(), ['Python', 'JavaScript', 'JavaScript', 'Python']);
+  const equalHeight = () => tabRoots[3].evaluate(node => node.getBoundingClientRect().height);
+  await page.waitForFunction(() => !!document.querySelector('[data-equal-height] .doc-tabpanel')?.getAttribute('style'));
+  const tallHeight = await equalHeight();
+  await (await tabRoots[3].$('[data-tab-value="js"]'))!.click();
+  assert.ok(Math.abs(await equalHeight() - tallHeight) < 2, 'equalHeight retains the hidden tallest panel');
+  await page.emulateMediaType('print');
+  assert.equal(await page.$$eval('.doc-tabpanel', nodes => nodes.every(node => getComputedStyle(node).contentVisibility === 'visible')), true, 'print shows skipped tab contents');
+  await page.emulateMediaType('screen');
   const branches = await page.$$('.file-tree-branch');
   assert.equal(await branches[1].evaluate(node => (node as HTMLDetailsElement).open), false);
   const childSummary = await branches[1].$('summary');
@@ -79,6 +101,18 @@ test('component controls preserve output, synchronize only matching groups, and 
   await page.keyboard.press('Escape');
   assert.equal(await page.$eval('.doc-image-viewer', node => (node as HTMLDialogElement).open), false);
   assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-image-expand')), true);
+  const fallback = await browser.newPage();
+  await fallback.evaluateOnNewDocument(() => {
+    for (let prototype = document; prototype; prototype = Object.getPrototypeOf(prototype)) {
+      if (Object.hasOwn(prototype, 'onbeforematch')) delete (prototype as any).onbeforematch;
+    }
+  });
+  await fallback.goto(origin + '/docs/');
+  await fallback.waitForSelector('.doc-tabs.is-enhanced');
+  assert.equal(await fallback.$eval('.doc-tabs .doc-tabpanel[hidden]', node => node.getAttribute('hidden')), '');
+  assert.equal(await fallback.$eval('.doc-tabs .doc-tabpanel[hidden]', node => getComputedStyle(node).display), 'none', 'unsupported browsers retain hidden tabs');
+  assert.equal(await fallback.$eval('[data-equal-height] .doc-tabpanel[hidden]', node => getComputedStyle(node).visibility), 'hidden');
+  await fallback.close();
   await page.setJavaScriptEnabled(false); await page.reload();
   assert.equal(await page.$$eval('.doc-tabpanel', nodes => nodes.filter(node => !(node as HTMLElement).hidden).length), 8);
   assert.equal(await page.$eval('[data-image-expand]', node => node.getAttribute('href')), '/docs/assets/pages/docs/example.svg');
