@@ -1,23 +1,23 @@
 ---
 id: reference.writing-style
-title: Example writing guide
-summary: Adapt this site's writing guide for your own documentation and agent
-  instructions.
+title: "Writing guide: Shoalrun house style"
+summary: Follow Shoalrun's house style or adapt its rules and examples for your
+  own project.
 type: reference
 area: authoring
 subarea: authoring-writing
 canonical: /author/writing-style
 ---
 
-# Example writing guide
+# Writing guide: Shoalrun house style
 
 > Documentation index: [llms.min.txt](https://www.shoalrun.com/llms.min.txt) · Document manifest: [documents.json](https://www.shoalrun.com/documents.json)
 
 Navigation section: [Reference](https://www.shoalrun.com/.well-known/shoalrun/navigation/reference-tab-50f26fe22670.txt) (ID: reference-tab). [All sections and pages](https://www.shoalrun.com/llms.min.txt)
 
-Breadcrumbs: [Reference](https://www.shoalrun.com/cli.md) > Authoring reference > Example writing guide
+Breadcrumbs: [Reference](https://www.shoalrun.com/cli.md) > Authoring reference > Writing guide
 
-**Updated: 2026-11-06.**
+**Updated: 2026-11-22.**
 
 Parent page: [Full Markdown page](/author/writing-style.md)
 

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "sourceRepository": "https://github.com/shoalrun/docs",
-  "sourceCommit": "151fa49900e8723c605cac6e43700d64a71679d2",
-  "siteBuildId": "6d06b345eb02e39011a44ff734d3f92b4f1b8af610a983a5097f7c169494e2b4",
-  "manifestDigest": "54e3b9c2953ba2cfac7779a672afd9aff28ca9b0807bc46ab432e033542fe9cc",
-  "indexDigest": "899151d7824ec9babb39634e1b474b7b6e70b5d2f19a84d5caf1926f18070ca6",
-  "packageIntegrity": "sha512-VdkZNGWWoa2+fqySp6qo6BwIGemRxoq7jxyUBD32d/wn7wsutC5E3pOlAqltjHTDeDhthkY/AtyWpKAd0op6nQ=="
+  "sourceCommit": "473d29d72ea9fe57aeea5e9f0f36d24f1a8be28b",
+  "siteBuildId": "6a2b097eacc217e5a00a763f20372969fb257275417c74cdfbc8f63945509eaf",
+  "manifestDigest": "92803626bab97757162b4f4be7ec484ffba5ec06ed5aea8471ad31774fdc58c0",
+  "indexDigest": "684a5806c893c7463f8b81b7c19a95c0366d96c81c877df5e7383087a3e98b89",
+  "packageIntegrity": "sha512-Ux2kePHFm7xH+yNv9Z481E09ZXG3kxYj+NpTuvbXkApe0j10hK1ya5+TlpD6jCOtcSNMJdYeJlVopNyM1QOThg=="
 }

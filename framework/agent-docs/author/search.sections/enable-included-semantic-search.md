@@ -16,7 +16,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Search, chat, and agent access > Site search
 
-**Updated: 2026-11-07.**
+**Updated: 2026-12-02.**
 
 **Verified: 2026-10-01.**
 
@@ -63,4 +63,4 @@ Keys remain server-side. Ordinary semantic queries call the embedding provider; 
 
 Confirm `mode: vector` in the endpoint response to verify semantic retrieval. Rebuild and reindex edited content, then restart the local server. The [passage index](https://www.shoalrun.com/chat/passage-index.md) explains input reuse and release-specific passage identities.
 
-This setting selects the browser connection; it doesn't provision production hosting. The current [Vercel integration](https://www.shoalrun.com/publish/vercel.md) supplies search through its chat-function deployment. Profiled Vercel chat-function builds remain unsupported. Static deployments retain keyword search when no endpoint is present. Custom search services can continue to use `provider: custom`.
+This setting selects the browser connection; it doesn't provision hosting. Run the endpoint on one Node host, mount it in an existing application, or use the current [Vercel integration](https://www.shoalrun.com/publish/vercel.md). The Vercel packager still supplies search through its chat-function deployment, whose chat settings and shared-store requirements remain unchanged. It doesn't have a search-only build command, and profiled Vercel chat-function builds remain unsupported. Static deployments retain keyword search when no endpoint is present.

@@ -19,7 +19,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Write documentation > Write with agents > Advanced workflows > Design a writing guide
 
-**Updated: 2026-11-05.**
+**Updated: 2026-11-22.**
 
 A project writing guide explains your readers, terminology, and editorial decisions. Give your agent the guide's file path in project instructions so it can read the same rules as human authors.
 
@@ -70,4 +70,4 @@ Maintain the guide as a project file. Change a rule when reviewed work demonstra
 
 ### Reference while working
 
-- [Example writing guide](https://www.shoalrun.com/author/writing-style.md) — Read a complete project writing guide example.
+- [Writing guide: Shoalrun house style](https://www.shoalrun.com/author/writing-style.md) — Read a complete project writing guide example.

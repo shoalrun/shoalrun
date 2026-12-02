@@ -16,7 +16,7 @@ Navigation section: [Reference](https://www.shoalrun.com/.well-known/shoalrun/na
 
 Breadcrumbs: [Reference](https://www.shoalrun.com/cli.md) > Commands > CLI reference
 
-**Updated: 2026-11-15.**
+**Updated: 2026-12-02.**
 
 The public `@shoalrun/cli` package supplies the `shoalrun` command. It needs Node.js 22.12 or newer. Follow [Getting started](https://www.shoalrun.com/start.md) to install it from npm, then run commands as `npx --no-install shoalrun <command>`. Framework contributors can build the source checkout and run `node framework/dist/cli.js <command>` from its root.
 
@@ -95,7 +95,7 @@ Serves a built site. `--host` defaults to `127.0.0.1`. The port comes from `--po
 - Sends `/` to the home page when no page has the slug `/`: the page with ID `guide.overview`, then `/reference`, then the first page.
 - Adds a trailing slash to page paths with a 301, and returns a plain-text 404 for missing files.
 
-It serves plain HTTP with no compression or cache headers. To host it publicly, bind a public `--host` such as `0.0.0.0` and put a TLS proxy in front.
+It serves plain HTTP without compression. Resource headers include cache and representation metadata; the server uses `Cache-Control: no-cache` by default and no-store responses for search. Put a TLS proxy in front for public hosting. For gateway-hosted search, use the explicit origin and identity options under [`serve --search`](#serve-search).
 
 ### `dev`
 
@@ -384,12 +384,23 @@ See [Passage index](https://www.shoalrun.com/chat/passage-index.md) for the chun
 ### `serve --search`
 
 ```sh
-shoalrun serve <site-directory> --search --config docs.config.yaml [--port PORT]
+shoalrun serve <site-directory> --search [--config FILE] [--port PORT] \
+  [--host HOST] [--origin HTTPS-ORIGIN [--caller-header TRUSTED-USER-HEADER]]
 ```
 
-Optional local preview for the included semantic browser search provider or a custom provider. Run `shoalrun build` and `shoalrun index` first. The server adds `/__shoalrun/search`, which returns page and section links from vector retrieval when current embeddings are available, with lexical fallback otherwise. It reads query embedding settings from `retrieval.embeddings` and the key from the environment. It runs only on a loopback address and accepts same-origin JSON requests. It doesn't add the chat panel or call a chat model. Set `outputs.html.search.provider: semantic` to use the included endpoint integration. The lexical browser provider uses `/search-terms.json`; a [custom provider](https://www.shoalrun.com/author/search.md) can also call the endpoint.
+Gateway hosting, configurable counters, and trusted user identity Since 1.4.0
 
-The local `serve --search` command is a preview server. The optional Vercel `--chat` build packages the same search handler as `/__shoalrun/search`, alongside `/__shoalrun/ask`, with shared rate and embedding budgets.
+Runs the included search endpoint for a loopback preview or one persistent Node process behind an HTTPS gateway. Run `shoalrun build` and `shoalrun index` first. The endpoint is `/__shoalrun/search`, prefixed by the built site's base path. It accepts same-origin JSON requests and returns page and section links from current vectors, with compiled keyword fallback. It reads query embedding settings from `retrieval.embeddings` and credentials from the server environment. It doesn't add chat or call a chat model.
+
+Without `--origin`, the listener must use a loopback address. For production search, set `--origin https://docs.internal.example` and configure the gateway to preserve that public `Host`. Shoalrun reconstructs the public origin explicitly; forwarded host and protocol headers can't override it. Origins can't contain a path, credentials, query, or fragment. HTTP is accepted only on loopback for testing. The Host check also applies to static pages and gateway health checks.
+
+`--caller-header x-auth-request-user` uses an opaque authenticated user ID from a dedicated header. It requires `--origin`. The gateway must authenticate requests, remove client-supplied copies of the header, write the user's stable ID, and prevent direct access to the backend. Missing identity returns HTTP 401. Without the option, the CLI uses the socket peer address and ignores forwarded-IP headers; users behind one gateway may therefore share a personal allowance.
+
+Search limits default to in-memory counters for one process. They reset on restart and aren't shared across replicas. Configure `search.limits: false`, disable individual dimensions with `false`, or choose a shared store. See [search limits and hosting](https://www.shoalrun.com/author/search.md) for settings, store adapters, and the asynchronous `clientKey` integration hook.
+
+Set `outputs.html.search.provider: semantic` to connect the included browser provider. It uses browser keyword fallback if the endpoint is unavailable. The Node server refuses public access to generated passage, embedding, and runtime data. Rebuild, reindex, and restart after site changes; this server doesn't hot-reload an indexed production build. Your host supplies TLS, process supervision, and access controls. `--ask` remains local-only and can't be combined with `--origin`.
+
+The current Vercel `--chat` build still packages search alongside Ask, retaining its chat settings and shared-store requirements. Disabling search counters doesn't create a search-only Vercel build mode.
 
 ### `ask`
 

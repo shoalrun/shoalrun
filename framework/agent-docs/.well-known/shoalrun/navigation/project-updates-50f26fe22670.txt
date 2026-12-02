@@ -38,13 +38,15 @@ Full-page token counts use cl100k_base. Navigation section ID: project-updates. 
 
 - [Find text in inactive tabs](https://www.shoalrun.com/changelog/tabs-find.md) — ID: change.tabs-find. changelog-entry; 423 tokens. Browser Find reveals matching tabs in supporting browsers, and development tooling includes a Picomatch security fix.
 
+- [Search hosting and caller limits](https://www.shoalrun.com/changelog/search-hosting.md) — ID: change.search-hosting. changelog-entry; 507 tokens. Run search on one Node process, choose counter storage, and identify signed-in callers.
+
 - [Authoring snapshot previews and review reports](https://www.shoalrun.com/changelog/authoring-preview.md) — ID: change.authoring-preview. changelog-entry; 554 tokens. Snapshot previews with coverage and freshness reports.
 
 - [Agent authoring, search, and documentation answers](https://www.shoalrun.com/changelog/authoring-search.md) — ID: change.authoring-search. changelog-entry; 468 tokens. Reviewed agent drafts, search improvements, and answer context.
 
 - [Working-tree authoring tools](https://www.shoalrun.com/changelog/authoring-tools.md) — ID: change.authoring-tools. changelog-entry; 384 tokens. Project discovery and captured working-tree validation.
 
-- [Changelog](https://www.shoalrun.com/changelog.md) — ID: reference.changelog. reference; 1797 tokens. Compiler, CLI, and reader changes.
+- [Changelog](https://www.shoalrun.com/changelog.md) — ID: reference.changelog. reference; 1859 tokens. Compiler, CLI, and reader changes.
 
 - [MCP hosting, analytics, and component improvements](https://www.shoalrun.com/changelog/2026-10-17-mcp-hosting.md) — ID: change.mcp-hosting. changelog-entry; 1147 tokens. MCP hosting, analytics, and shared component content.
 
@@ -58,4 +60,4 @@ Full-page token counts use cl100k_base. Navigation section ID: project-updates. 
 
 - [Non-goals](https://www.shoalrun.com/non-goals.md) — ID: guide.non-goals. explanation; 821 tokens. Scope limits for skill generation, agent orchestration, and reader-view authorization.
 
-- [Project status](https://www.shoalrun.com/status.md) — ID: guide.status. reference; 1990 tokens. Current capabilities, planned features, and known limits.
+- [Project status](https://www.shoalrun.com/status.md) — ID: guide.status. reference; 2070 tokens. Current capabilities, planned features, and known limits.

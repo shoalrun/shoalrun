@@ -20,11 +20,13 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Write documentation > Write with agents > Tools overview
 
-**Updated: 2026-11-07.**
+**Updated: 2026-11-22.**
 
 **Status: Experimental.**
 
 Shoalrun supplies documentation tools for existing coding agents. Your agent supplies its model, file editing, repository exploration, and execution permissions. Shoalrun supplies canonical writing guidance, templates, project discovery, and checks. The tools make no authoring provider calls.
+
+Choose a procedure from [Write with agents](https://www.shoalrun.com/author/agents.md). This page explains the division of work; [the command reference](https://www.shoalrun.com/author/workspace/commands.md) lists syntax and limits.
 
 ## Discover before editing
 
@@ -57,3 +59,7 @@ Local previews serve the exact captured build and show its freshness. Review rep
 ### Go deeper
 
 - [How snapshot validation works](https://www.shoalrun.com/author/agent-workflow.md) — Understand capture coverage, checks, artifacts, and freshness. (Status: experimental.)
+
+### Related topics
+
+- [Write with agents](https://www.shoalrun.com/author/agents.md) — Choose a procedure or command reference for your authoring task.

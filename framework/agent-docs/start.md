@@ -16,7 +16,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Get started > Getting started
 
-**Updated: 2026-11-18.**
+**Updated: 2026-12-02.**
 
 This quickstart takes you from installing Shoalrun to your own working documentation site. You'll scaffold a page from a template, complete its draft, put it in the sidebar, and read its HTML and Markdown output.
 
@@ -30,13 +30,13 @@ The public npm package needs no account or token.
 
 ## Start your own project
 
-Install an exact version of the beta and initialize the minimal starter:
+Install an exact release and initialize the minimal starter:
 
 ```sh
 mkdir my-docs
 cd my-docs
 npm init -y
-npm install --save-exact @shoalrun/cli@1.3.1
+npm install --save-exact @shoalrun/cli@1.4.0
 npx --no-install shoalrun init .
 ```
 

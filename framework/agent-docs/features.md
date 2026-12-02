@@ -16,7 +16,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Get started > Shoalrun features
 
-**Updated: 2026-11-07.**
+**Updated: 2026-11-22.**
 
 Shoalrun compiles product and API documentation into a website and agent-readable content from the same source. You own the source files, build output, and deployment. The normal compiler build makes no model calls or network requests.
 
@@ -38,10 +38,12 @@ Follow a topic link for configuration, examples, and limits.
 | [Search and agent tools](https://www.shoalrun.com/search-and-chat.md)                  | Search the selected publication with a precompiled keyword index or optional semantic retrieval. Optionally use a configured decision model to select a landing page. Read-only Model Context Protocol (MCP) tools discover publications and read pages within token budgets. Optional cited answers use your providers.                                         |
 | [Content delivery](https://www.shoalrun.com/content-delivery.md)                       | Export selected pages, approved sections, and snippets for an application. Clients and REST retain exact product scope; productless version 1 contracts remain supported.                                                                                                                                                                                        |
 | [Printing and styled PDFs](https://www.shoalrun.com/publish/pdf.md)                    | Offer branded Print PDF buttons, export styled pages or full manuals with the CLI, and serve optional page PDF downloads through a Node host.                                                                                                                                                                                                                    |
-| [Workflows and validation](https://www.shoalrun.com/author/agent-overview.md)          | Use your coding agent with project discovery, isolated validation, and matching previews. Watch a customer edition with `dev --profile`. Compose recipes and cookbooks.                                                                                                                                                                                          |
+| [Workflows and validation](https://www.shoalrun.com/author/agents.md)                  | Use your coding agent with project discovery, isolated validation, and matching previews. Watch a customer edition with `dev --profile`. Compose recipes and cookbooks.                                                                                                                                                                                          |
 | [Agent skills](https://www.shoalrun.com/reference/agent-skills.md)                     | Use packaged workflows for setup, authoring, components, recipes, walkthroughs, branding, and PDF design. Expose skills through your agent's discovery directory and follow their task checklists.                                                                                                                                                               |
 | [Presentation and navigation](https://www.shoalrun.com/styling/themes.md)              | Configure themes, layouts, branding, and navigation. Switch publications through a grouped dropdown, with language labels hidden automatically for single-language editions.                                                                                                                                                                                     |
 | [Publishing and measurement](https://www.shoalrun.com/publish.md)                      | Publish static output or use Node and Vercel serving options. Add analytics through optional adapters.                                                                                                                                                                                                                                                           |
+
+Passage retrieval, cited chat, and the authoring discovery and snapshot-validation tools are experimental. Their guides explain setup and limits. Built-in keyword search needs no provider account.
 
 ## Before you choose Shoalrun
 

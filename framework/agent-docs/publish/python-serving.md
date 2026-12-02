@@ -4,8 +4,12 @@ title: Serve MCP and content with Python
 summary: Run the independent Python reference adapter against compiled discovery
   and content bundles.
 type: how-to
-area: discovery
-subarea: discovery-mcp
+area:
+  - discovery
+  - publishing
+subarea:
+  - discovery-mcp
+  - publishing-hosting
 canonical: /publish/python-serving
 ---
 
@@ -17,7 +21,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Publish and maintain > Serve MCP and content with Python
 
-**Updated: 2026-11-15.**
+**Updated: 2026-11-22.**
 
 **Available since: 1.3.0.**
 

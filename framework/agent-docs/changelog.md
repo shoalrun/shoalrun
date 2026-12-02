@@ -16,11 +16,19 @@ Navigation section: [Project](https://www.shoalrun.com/.well-known/shoalrun/navi
 
 Breadcrumbs: [Project](https://www.shoalrun.com/status.md) > Changelog > All changes
 
-**Updated: 2026-11-18.**
+**Updated: 2026-12-02.**
 
-Updates to Shoalrun and its documentation. Each entry identifies the affected versions and any upgrade steps. Earlier entries retain their private-prototype release context.
+Updates to Shoalrun and its documentation. Entries appear newest first and identify the affected versions and any upgrade steps. Earlier entries retain their private-prototype release context.
 
 ## Latest changes
+
+- 2026-12-02
+
+  Version 1.4.0
+
+  [Search hosting and caller limits](https://www.shoalrun.com/changelog/search-hosting.md)
+
+  Run search on one Node process, choose counter storage, and identify signed-in callers.
 
 - 2026-11-18
 

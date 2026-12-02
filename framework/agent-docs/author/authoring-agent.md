@@ -19,7 +19,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Write documentation > Write with agents > Advanced workflows > Checked edit plans
 
-**Updated: 2026-11-05.**
+**Updated: 2026-11-22.**
 
 **Status: Experimental.**
 
@@ -89,7 +89,7 @@ Ordinary public builds exclude draft pages. Use the separate working-tree `docs 
 
 - [Add an OpenAPI API](https://www.shoalrun.com/publish/api-references.md) — Review a drafted API page against its operation and contract.
 
-- [Example writing guide](https://www.shoalrun.com/author/writing-style.md) — Review this site's example editorial guidance.
+- [Writing guide: Shoalrun house style](https://www.shoalrun.com/author/writing-style.md) — Review this site's example editorial guidance.
 
 ### Related topics
 

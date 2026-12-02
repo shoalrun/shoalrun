@@ -17,7 +17,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Publish and maintain > Deploy your documentation
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-02.**
 
 After the [quickstart](https://www.shoalrun.com/start.md), your documentation project has `@shoalrun/cli` installed. Run the commands below from that project directory, `my-docs/`.
 
@@ -59,6 +59,26 @@ npx --no-install shoalrun serve dist --host 0.0.0.0 --port 8080
 The last command runs the server in the foreground. Configure your host's process manager to run it from the project directory and restart it after a release. Route your public HTTPS endpoint to port 8080 using the host's proxy or load balancer. Preserve request `Accept` headers and response headers through that proxy. The Node server handles HTML, negotiated Markdown, explicit `.md` URLs, and discovery resources.
 
 For a local check, use `http://localhost:8080/install/` and `http://localhost:8080/install.md` from the minimal starter. Replace those paths with your own pages when you change the content.
+
+### Search on one Node host
+
+Since 1.4.0
+
+For the included semantic search provider, build and index the site before starting the endpoint. Set the embedding provider's credentials in the server environment, then run this command from your documentation project:
+
+```sh
+npx --no-install shoalrun index dist --embed --config docs.config.yaml
+npx --no-install shoalrun serve dist --search --config docs.config.yaml \
+  --host 127.0.0.1 --port 8080 \
+  --origin https://docs.internal.example \
+  --caller-header x-auth-request-user
+```
+
+Replace the origin and user header with your gateway's values. The gateway must preserve the public `Host` and authenticate requests. It must overwrite the identity header with the signed-in user's stable ID. Protect both the documentation and search API, and prevent direct access to the Node listener. For a gateway on another machine or container, bind to the listener's private network interface. Restrict ingress to that gateway.
+
+This is supported for one persistent Node process. Search uses in-memory counters by default, so it needs no separate counter service; allowances reset on restart. Configure shared storage for several processes, or explicitly disable counters with `search.limits: false`. The [search reference](https://www.shoalrun.com/author/search.md) explains individual limits, custom stores, caller identity, and mounting the runtime in an existing Node application.
+
+Keep one immutable build and passage index per process. Rebuild, reindex, and restart after changes. Provider keys stay server-side. The Node server blocks public requests for generated passage, embedding, and runtime files; custom static serving must exclude them too. `--ask` remains local-only, and the Vercel packager still includes search through its chat build workflow.
 
 ### Other hosts
 

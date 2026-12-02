@@ -16,7 +16,7 @@ Navigation section: [Reference](https://www.shoalrun.com/.well-known/shoalrun/na
 
 Breadcrumbs: [Reference](https://www.shoalrun.com/cli.md) > Commands > CLI reference
 
-**Updated: 2026-11-15.**
+**Updated: 2026-12-02.**
 
 Parent page: [Full Markdown page](/cli.md)
 
@@ -87,7 +87,7 @@ Serves a built site. `--host` defaults to `127.0.0.1`. The port comes from `--po
 - Sends `/` to the home page when no page has the slug `/`: the page with ID `guide.overview`, then `/reference`, then the first page.
 - Adds a trailing slash to page paths with a 301, and returns a plain-text 404 for missing files.
 
-It serves plain HTTP with no compression or cache headers. To host it publicly, bind a public `--host` such as `0.0.0.0` and put a TLS proxy in front.
+It serves plain HTTP without compression. Resource headers include cache and representation metadata; the server uses `Cache-Control: no-cache` by default and no-store responses for search. Put a TLS proxy in front for public hosting. For gateway-hosted search, use the explicit origin and identity options under [`serve --search`](https://www.shoalrun.com/cli.md#serve-search).
 
 ### `dev`
 

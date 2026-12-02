@@ -3,9 +3,9 @@ id: guide.write-with-agents
 title: Write with agents
 summary: Use your existing coding agent with project guidance, templates, and
   provider-free documentation tools.
-type: explanation
+type: overview
 area: authoring
-subarea: authoring-writing
+subarea: authoring-agent-workflows
 audiences:
   - authors
 canonical: /author/agents
@@ -19,26 +19,29 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Write documentation > Write with agents > Overview
 
-**Updated: 2026-10-26.**
+**Updated: 2026-11-22.**
 
-Use your existing coding agent to write and revise Shoalrun documentation. Start with the workflow that matches your task.
+Start here to choose an agent-authoring workflow. Your coding agent writes and edits files with its own model and permissions. Shoalrun supplies project guidance, templates, and checks without an additional authoring provider key.
 
 ## Choose a writing task
 
-Each guide below describes a different starting point:
+For most edits, use the ordinary working-tree workflow. The guides separate setup, procedures, explanations, and command lookup:
 
-| Task                                              | Start here                                                                             |
-| ------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Draft a new page                                  | [Use your coding agent](https://www.shoalrun.com/author/coding-agent.md)               |
-| Check edits in your working tree                  | [Check working-tree documentation edits](https://www.shoalrun.com/author/workspace.md) |
-| Apply a plan from an existing checked-plan client | [Apply a checked edit plan](https://www.shoalrun.com/author/authoring-agent.md)        |
-| Give your agent the bundled workflow instructions | [Use agent skills](https://www.shoalrun.com/contribute/agent-skills.md)                |
+| Task                                              | Start here                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Draft a new page                                  | [Use your coding agent](https://www.shoalrun.com/author/coding-agent.md)                   |
+| Check edits in your working tree                  | [Check working-tree documentation edits](https://www.shoalrun.com/author/workspace.md)     |
+| Give your agent the bundled workflow instructions | [Use agent skills](https://www.shoalrun.com/contribute/agent-skills.md)                    |
+| Understand what the tools do                      | [Authoring tools for your coding agent](https://www.shoalrun.com/author/agent-overview.md) |
+| Understand validation coverage and freshness      | [How snapshot validation works](https://www.shoalrun.com/author/agent-workflow.md)         |
+| Look up commands, fields, and limits              | [Authoring command reference](https://www.shoalrun.com/author/workspace/commands.md)       |
+| Maintain an existing checked-plan client          | [Apply a checked edit plan](https://www.shoalrun.com/author/authoring-agent.md)            |
 
-[Authoring tools for your coding agent](https://www.shoalrun.com/author/agent-overview.md) explains project discovery, isolated validation, and the division of work between Shoalrun and your agent. No additional authoring provider key is required.
+The discovery and snapshot-validation tools are experimental. You can also edit source files and run a normal build with your existing tools. Checked edit plans are an optional workflow for clients that already use them.
 
 ## Review the result
 
-Review the diff, supporting sources, and built HTML and Markdown before accepting an edit. For coverage, skipped checks, and result freshness, follow [snapshot validation](https://www.shoalrun.com/author/agent-workflow.md). You decide when the result is ready to publish.
+Review the diff, supporting sources, and built HTML and Markdown before accepting an edit. Use the validation explanation above to interpret coverage, skipped checks, and result freshness. You decide when the result is ready to publish.
 
 ## Shared writing guidance
 
@@ -46,7 +49,13 @@ Review the diff, supporting sources, and built HTML and Markdown before acceptin
 
 ## Related reading
 
+### Reference while working
+
+- [Authoring tools for your coding agent](https://www.shoalrun.com/author/agent-overview.md) — Understand which work belongs to your agent and which checks Shoalrun supplies. (Status: experimental.)
+
 ### Related topics
+
+- [Authoring tools for your coding agent](https://www.shoalrun.com/author/agent-overview.md) — Choose a procedure or command reference for your authoring task. (Status: experimental.)
 
 - [Apply a checked edit plan](https://www.shoalrun.com/author/authoring-agent.md) — Start with the agent authoring workflow. (Status: experimental.)
 

@@ -16,7 +16,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Search, chat, and agent access > Site search
 
-**Updated: 2026-11-07.**
+**Updated: 2026-12-02.**
 
 **Verified: 2026-10-01.**
 
@@ -75,7 +75,55 @@ Keys remain server-side. Ordinary semantic queries call the embedding provider; 
 
 Confirm `mode: vector` in the endpoint response to verify semantic retrieval. Rebuild and reindex edited content, then restart the local server. The [passage index](https://www.shoalrun.com/chat/passage-index.md) explains input reuse and release-specific passage identities.
 
-This setting selects the browser connection; it doesn't provision production hosting. The current [Vercel integration](https://www.shoalrun.com/publish/vercel.md) supplies search through its chat-function deployment. Profiled Vercel chat-function builds remain unsupported. Static deployments retain keyword search when no endpoint is present. Custom search services can continue to use `provider: custom`.
+This setting selects the browser connection; it doesn't provision hosting. Run the endpoint on one Node host, mount it in an existing application, or use the current [Vercel integration](https://www.shoalrun.com/publish/vercel.md). The Vercel packager still supplies search through its chat-function deployment, whose chat settings and shared-store requirements remain unchanged. It doesn't have a search-only build command, and profiled Vercel chat-function builds remain unsupported. Static deployments retain keyword search when no endpoint is present.
+
+## Run search on a Node host
+
+Since 1.4.0
+
+`serve --search` supports one persistent Node process behind an HTTPS gateway. Prepare the built site and passage index as above, then run this command from your documentation project:
+
+```sh
+npx --no-install shoalrun serve site-dist --search --config docs.config.yaml \
+  --host 127.0.0.1 --port 8770 \
+  --origin https://docs.internal.example \
+  --caller-header x-auth-request-user
+```
+
+Replace the origin and identity header with your gateway's values. The origin has no path, credentials, query, or fragment; the built site's base path determines the endpoint path. The gateway forwards traffic to port 8770 and preserves the public `Host`. Browser requests must have the matching public Origin. Shoalrun uses the configured origin and ignores client-supplied forwarded host and protocol headers. HTTP origins are accepted only for loopback testing.
+
+The gateway must protect both the documentation and search endpoint, remove incoming copies of `x-auth-request-user`, and set that header to the authenticated user's stable ID. Keep the Node listener inaccessible to callers who can bypass the gateway. Header configuration doesn't authenticate a request by itself. If you omit `--caller-header`, the CLI uses the connection's actual peer address and ignores forwarded-IP headers. Behind a gateway, that can give everyone the gateway's shared allowance.
+
+Without `--origin`, search remains a loopback preview. `--caller-header` requires `--origin`; `--ask` remains local-only and can't be combined with this gateway-hosted search mode. Your host manages TLS, process supervision, and access control. Run one immutable build and index per process; rebuild, reindex, and restart after edits. This mode doesn't add hot reload or shared memory across processes.
+
+The Node server refuses public access to generated passage, embedding, and runtime files. A custom host must also exclude those files from static routes. Keep provider keys in the server environment. See [Deploy your documentation](https://www.shoalrun.com/publish.md) for the Node hosting workflow.
+
+## Embed search in an application
+
+Since 1.4.0
+
+Import `createSearchRuntime` from `@shoalrun/cli/search/server` to mount the endpoint in your existing Node application. The entry point doesn't start a listener or load the source compiler. Given your parsed `siteSettings`, use the same retrieval and search configuration as the build:
+
+```ts
+import { createSearchRuntime } from '@shoalrun/cli/search/server';
+
+const handleSearch = await createSearchRuntime({
+  directory: './site-dist',
+  settings: siteSettings,
+  hosts: ['docs.internal.example'],
+  execution: 'single-process',
+  clientKey: async request => (await sessions.user(request))?.id,
+});
+
+// After your host authenticates and routes the request:
+const response = await handleSearch(request);
+```
+
+`siteSettings`, `sessions`, and `request` come from your application. The host supplies a standard `Request` with its public HTTPS URL and returns the handler's `Response`. It also supplies request-body limits and HTTP timeouts. Allowed hosts and same-origin checks don't replace authentication. The standalone Node bridge limits request bodies to 20,000 bytes.
+
+The `clientKey` hook accepts a synchronous or asynchronous stable user ID. Use a subject scoped to its issuer or tenant when necessary, rather than a display name, mutable email, or session token. User IDs are opaque: case, commas, and internal spaces stay intact; outer whitespace is trimmed. IDs must contain no more than 1,024 characters. A missing identity returns HTTP 401. A failed resolver or an invalid identity returns HTTP 503. Neither failure consumes quota or calls a provider. The identity requirement still applies when limits are disabled.
+
+For a gateway-owned header, use `clientKeyFromTrustedHeader('x-auth-request-user')` from the same entry point. The gateway must overwrite that dedicated user header on every request; don't select an IP, cookie, or authorization header. The helper doesn't verify login tokens. Omitting `clientKey` retains the handler's shared caller identity, so configure the hook when per-person allowances are intended.
 
 ## Use the search box
 
@@ -118,7 +166,7 @@ The list shows at most eight results, with one result per page. The provider loa
 
 ## Hosted semantic search limits
 
-Shoalrun's hosted search endpoint accepts site-specific limits, separate from the Ask budget:
+Search limits are separate from the Ask budget. These defaults apply to the standalone search server and the common runtime:
 
 ```yaml title="docs.config.yaml"
 search:
@@ -128,15 +176,79 @@ search:
     perCallerPerMinute: 10
 ```
 
-These are the defaults. Each value must be a positive whole number. They apply to Shoalrun's hosted semantic search handler; the built-in browser keyword provider and third-party search services manage their own limits.
+`perCallerPerMinute` counts valid endpoint requests. Excess requests receive HTTP 429 with `Retry-After`. Daily limits count attempted semantic work, including failed provider calls, and reset at midnight UTC. Exact indexed queries that take the keyword path don't consume daily semantic quota. These counters aren't a monetary billing meter. Browser keyword search and third-party providers manage their own limits.
 
-The Vercel adapter wires these settings into the generated search function when hosted search is included in the build. Configure the embedding provider and shared Redis/KV credentials in the hosting environment. See [Publish on Vercel](https://www.shoalrun.com/publish/vercel.md).
+### Disable search limits
 
-Other hosting platforms need an adapter that runs Shoalrun's hosted search handler, passes the site's settings, and connects the shared counter store. Shoalrun doesn't automatically apply these limits to another host or a customer's search service. A static-only deployment can use the built-in browser keyword provider without a server function.
+Since 1.4.0
 
-Daily limits count attempts to embed a query and reset at midnight UTC. A caller is identified by the forwarded IP address, so people sharing a network can share an allowance. The site-wide limit applies across callers using the same counter store. Use a separate store for each site's independent allowance.
+Disable every counter with `search.limits: false`:
 
-When a daily allowance is spent, search returns keyword results. Provider failures and the semantic deadline also retain keyword results. The endpoint reports `mode` and a `fallbackReason` for keyword responses, and the host logs the reason without query text. A denied budget can mean an exhausted allowance or a counter-store failure; store errors are logged separately. Requests above the per-minute limit receive HTTP 429 with `Retry-After`.
+```yaml title="docs.config.yaml"
+search:
+  limits: false
+```
+
+Or keep a site-wide daily ceiling while disabling per-person limits:
+
+```yaml title="docs.config.yaml"
+search:
+  limits:
+    perCallerPerMinute: false
+    perCallerPerDay: false
+    perDay: 1000
+```
+
+Omitted fields retain their defaults. Enabled limits must be positive safe whole numbers; `0`, negative numbers, fractions, strings, and `null` are invalid. Disabled dimensions don't read or write counters. When all dimensions are disabled, search doesn't initialize a counter store or read its credentials. Malformed store settings still fail validation. Provider credentials and host access checks still apply.
+
+When a daily allowance is spent, search returns keyword results. Provider failures and the semantic deadline also retain keyword results. The endpoint reports `mode` and a `fallbackReason`, and the host logs the reason without query text. Daily-counter failures prevent paid work while retaining keyword results; request-counter failures refuse the request. A configured store failure never silently switches to local memory.
+
+### Choose counter storage
+
+Since 1.4.0
+
+Single-process search defaults to in-memory counters and needs no Upstash account. Counters reset when the process restarts and aren't shared across replicas. The default store holds at most 100,000 live counter keys; at capacity it refuses new allocations instead of resetting active allowances. Expired-key cleanup and existing counters continue to work.
+
+You can select memory explicitly:
+
+```yaml title="docs.config.yaml"
+search:
+  store: { provider: memory }
+```
+
+For several processes or serverless instances, use shared counters:
+
+```yaml title="docs.config.yaml"
+search:
+  namespace: internal-handbook
+  store:
+    provider: upstash
+    urlEnv: SEARCH_COUNTER_URL
+    tokenEnv: SEARCH_COUNTER_TOKEN
+```
+
+Set those environment variables on the server. The configuration holds their names, never the address or token. Explicit `execution: 'shared'` requires a shared store while any limit is enabled. It doesn't silently use memory. Disabling limits removes the store requirement, including for shared execution.
+
+Set a stable `search.namespace` when projects use the same counter backend. Don't derive it from a preview URL, build ID, or request host: changing those values would reset the scope. Without an explicit namespace, the existing `search-rate` and `search-budget` prefixes remain unchanged. Use separate namespaces or separate stores when sites need independent allowances.
+
+The current [Vercel adapter](https://www.shoalrun.com/publish/vercel.md) still packages search through its chat build workflow. `search.limits: false` doesn't remove that packager's separate chat configuration and store requirements. Existing generated search runtimes with chat-derived Upstash settings remain supported.
+
+### Supply a custom counter store
+
+Since 1.4.0
+
+Pass a `store` object to `createSearchRuntime` to replace built-in storage. For multi-instance hosting, also set `execution: 'shared'`. Import the `BudgetStore` type from `@shoalrun/cli/search/server`. It has these methods:
+
+```ts
+type BudgetStore = {
+  add(key: string, amount: number, ttlSeconds: number): Promise<number>;
+  get(key: string): Promise<number>;
+};
+```
+
+Implement these methods in your adapter and pass that object as `store`. `add` must atomically apply a signed increment and return the resulting count. New keys receive the supplied expiration; updating a live key must preserve its original expiration. `get` returns zero for an absent or expired key. Returned counts must be nonnegative safe integers. An unprotected read followed by a write doesn't meet the concurrency contract.
+
+Shoalrun supplies namespaced keys and UTC windows. Denied daily reservations can compensate with negative increments. Your adapter must avoid duplicate increments during transport retries and mustn't log user identities or credentials. Failed operations remain failures; Shoalrun doesn't replace the configured store.
 
 ## Write a custom provider
 
