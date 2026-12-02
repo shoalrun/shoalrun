@@ -8,10 +8,11 @@ import { searchSnippetFromParagraphs } from './search-text.js';
 import { identifierMatch, identifierRescue } from './search-identifier-core.js';
 import type { DailyBudget, SharedRateLimit } from './budget.js';
 import { createSearchResultSelector } from './search-results.js';
+import type { SearchClientKey, SearchIdentityError } from './search-identity.js';
 
 export type SearchFallbackReason = 'embeddings-unavailable' | 'budget-unavailable' | 'budget-denied' | 'provider-error' | 'deadline';
 
-export function createSearchHandler(options: {
+export type SearchHandlerOptions = {
   retriever: Retriever;
   embedQuery?: (query: string, signal?: AbortSignal) => Promise<Float32Array>;
   // Bound the optional semantic work, including budget reservation. Lexical search stays available.
@@ -26,14 +27,18 @@ export function createSearchHandler(options: {
   rerankTimeoutMs?: number;
   rateLimiter?: Pick<SharedRateLimit, 'take'>;
   budget?: Pick<DailyBudget, 'reserve'>;
-  clientKey?: (request: Request) => string;
-}): (request: Request) => Promise<Response> {
+  // Omit for a shared quota identity; a configured resolver must supply a valid key.
+  clientKey?: SearchClientKey;
+  onIdentityError?: (reason: SearchIdentityError) => void | Promise<void>;
+};
+
+export function createSearchHandler(options: SearchHandlerOptions): (request: Request) => Promise<Response> {
   const selectResults = createSearchResultSelector(options.retriever);
   const json = (status: number, value: unknown) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
   return async request => {
     if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
     const url = new URL(request.url);
-    if (!options.hosts.includes(url.host) || request.headers.get('origin') !== url.origin) return json(403, { error: 'Search is available only from this preview.' });
+    if (!options.hosts.includes(url.host) || request.headers.get('origin') !== url.origin) return json(403, { error: 'Search is available only from the configured site.' });
     if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return json(415, { error: 'Send JSON.' });
     let parsed: unknown;
     try { parsed = await request.json(); } catch { return json(400, { error: 'Invalid JSON.' }); }
@@ -51,7 +56,22 @@ export function createSearchHandler(options: {
       }
     } catch { return json(400, { error: 'Invalid reader view.' }); }
     const searchOptions = { variant, limit: limit as number, readerSelection };
-    const caller = options.clientKey?.(request) ?? 'shared';
+    let caller = 'shared';
+    if (options.clientKey) {
+      const identityFailure = (reason: SearchIdentityError) => {
+        try { void Promise.resolve(options.onIdentityError?.(reason)).catch(() => {}); } catch { /* Diagnostics cannot break requests. */ }
+        return json(503, { error: 'Search caller identity is unavailable.' });
+      };
+      let identity: unknown;
+      try { identity = await options.clientKey(request); }
+      catch { return identityFailure('resolver-failed'); }
+      if (identity === undefined || identity === null || typeof identity === 'string' && !identity.trim()) {
+        return json(401, { error: 'A search caller identity is required.' });
+      }
+      if (typeof identity !== 'string') return identityFailure('invalid-identity');
+      caller = identity.trim();
+      if (caller.length > 1024) return identityFailure('invalid-identity');
+    }
     let reservation: Promise<boolean> | undefined;
     const reserve = () => reservation ??= Promise.resolve().then(() => options.budget ? options.budget.reserve(caller) : true);
     if (options.rateLimiter) {

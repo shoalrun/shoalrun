@@ -248,6 +248,21 @@ its chat-function deployment, which does not yet support deployment profiles.
 A static deployment remains usable through keyword fallback. External search
 services can continue to use `provider: custom`.
 
+### Single-process search hosting
+
+`serve --search` uses in-memory counters by default, with no external counter
+service. Set `search.limits: false` to disable all search counters, or set an
+individual limit to `false`. Custom Node hosts can supply a counter store and a
+synchronous or asynchronous caller identity through
+`@shoalrun/cli/search/server`.
+
+For production on one persistent Node process behind an HTTPS gateway, opt in
+with an explicit public origin and, for signed-in users, a trusted identity
+header. See [Search hosting](SEARCH.md) for the exact command, gateway contract,
+limit semantics, and restart behavior. The Vercel chat build workflow remains
+unchanged; this doesn't
+add standalone search-only Vercel packaging.
+
 ## Export content into an application
 
 Export pages from the same source into a portable directory for an application's

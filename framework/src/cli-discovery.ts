@@ -46,6 +46,7 @@ Start and build:
   mcp export <built-site> --out DIRECTORY
   dev [config] [output] [--profile FILE] [--port PORT]
   serve <site-directory> [--host HOST] [--port PORT]
+    --search [--config FILE] [--origin HTTPS-ORIGIN [--caller-header TRUSTED-IDENTITY-HEADER]]
   check [config] [--json]
   references check <snapshot.json>
   audit [config]

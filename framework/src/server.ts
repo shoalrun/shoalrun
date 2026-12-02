@@ -16,9 +16,13 @@ export function canonicalSitePath(url: string): string {
   if (decoded.includes('\0') || decoded.split('/').some(segment => segment === '..' || segment === '.')) throw new Error('Invalid path');
   return decoded.replace(/\/{2,}/g, '/');
 }
-export function privateSitePath(pathname: string): boolean {
+export function privateSitePath(pathname: string, basePath = ''): boolean {
   const internal = pathname.toLowerCase().replace(/\/+$/, '');
-  return ['/mcp-runtime.json', '/pdf-runtime.json', '/__shoalrun/mcp-data', '/__shoalrun/pdf-data'].some(privatePath => internal === privatePath || internal.startsWith(privatePath + '/'));
+  // /ai itself is a valid authored page namespace. Only generated runtime
+  // artifacts are private; do not hide ordinary /ai pages or their Markdown.
+  const paths = ['/ai/chunks.json', '/ai/embeddings.json', '/ai/embeddings.bin', '/ai/answers.json', '/runtime.json', '/mcp-runtime.json', '/pdf-runtime.json', '/__shoalrun/mcp-data', '/__shoalrun/pdf-data'];
+  const prefix = basePath.toLowerCase().replace(/\/+$/, '');
+  return paths.some(privatePath => [privatePath, ...(prefix ? [prefix + privatePath] : [])].some(candidate => internal === candidate || internal.startsWith(candidate + '/')));
 }
 
 const types: Record<string, string> = { '.pdf': 'application/pdf', '.html': 'text/html; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.json': 'application/json', '.yaml': 'application/yaml', '.yml': 'application/yaml', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' };
@@ -26,7 +30,7 @@ const types: Record<string, string> = { '.pdf': 'application/pdf', '.html': 'tex
 // An optional local question-answering endpoint and its chat panel, for previewing `shoalrun ask` in a browser. `ask` is a
 // Web-standard handler and `widget` is the browser script that talks to it.
 export type PreviewStatus = { profile?: string; profileDigest?: string; buildId?: string; error?: string };
-export type SiteExtras = { ask?: (request: Request) => Promise<Response>; search?: (request: Request) => Promise<Response>; widget?: string; publicSettings?: Record<string, unknown>; panel?: Record<string, string>; preview?: PreviewStatus };
+export type SiteExtras = { ask?: (request: Request) => Promise<Response>; search?: (request: Request, context?: { remoteAddress?: string }) => Promise<Response>; searchOrigin?: string; widget?: string; publicSettings?: Record<string, unknown>; panel?: Record<string, string>; preview?: PreviewStatus };
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]!));
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -39,7 +43,7 @@ export function previewMarkup(basePath: string, preview?: PreviewStatus): string
 const bridgeLimit = 20_000;
 
 // Read a Node request into a Web `Request`, refusing bodies over the limit before a handler sees them.
-async function bridge(request: IncomingMessage, response: ServerResponse, handler: (request: Request) => Promise<Response>): Promise<void> {
+async function bridge(request: IncomingMessage, response: ServerResponse, handler: (request: Request) => Promise<Response>, origin?: string): Promise<void> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of request) {
@@ -50,7 +54,7 @@ async function bridge(request: IncomingMessage, response: ServerResponse, handle
   const headers = new Headers();
   for (const [name, value] of Object.entries(request.headers)) if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(', ') : value);
   const method = request.method ?? 'GET';
-  const result = await handler(new Request(`http://${request.headers.host ?? 'localhost'}${request.url ?? '/'}`, { method, headers, ...(method === 'GET' || method === 'HEAD' ? {} : { body: Buffer.concat(chunks) }) }));
+  const result = await handler(new Request(new URL(request.url ?? '/', origin ?? `http://${request.headers.host ?? 'localhost'}`), { method, headers, ...(method === 'GET' || method === 'HEAD' ? {} : { body: Buffer.concat(chunks) }) }));
   // Headers.entries() joins repeated Set-Cookie values into one, which a browser reads as a single cookie. They are copied one by one.
   for (const [name, value] of result.headers) if (name !== 'set-cookie') response.setHeader(name, value);
   const cookies = result.headers.getSetCookie();
@@ -62,9 +66,16 @@ async function bridge(request: IncomingMessage, response: ServerResponse, handle
 export async function createSiteServer(directory: string, liveClients?: Set<ServerResponse>, extras: SiteExtras = {}): Promise<Server> {
   const root = path.resolve(directory);
   const realRoot = await realpath(root);
+  let siteBasePath = '';
+  let searchOrigin: URL | undefined;
+  if (extras.searchOrigin !== undefined) {
+    searchOrigin = new URL(extras.searchOrigin);
+    if (!extras.search || !['https:', 'http:'].includes(searchOrigin.protocol) || searchOrigin.username || searchOrigin.password || searchOrigin.pathname !== '/' || searchOrigin.search || searchOrigin.hash || (searchOrigin.protocol === 'http:' && !['127.0.0.1', 'localhost', '[::1]'].includes(searchOrigin.hostname))) throw new Error('Search origin must be an HTTPS origin; HTTP is supported only on loopback.');
+  }
   const loadState = async () => {
     const headers = JSON.parse(await readFile(path.join(root, 'resource-headers.json'), 'utf8')) as ResourceHeaders;
     const manifest = JSON.parse(await readFile(path.join(root, 'documents.json'), 'utf8')) as Manifest;
+    siteBasePath = manifest.basePath ?? '';
     const redirects = JSON.parse(await readFile(path.join(root, 'redirects.json'), 'utf8').catch(() => '[]')) as Redirect[];
     const search = await siteFile(`${manifest.basePath ?? ''}/search-index.json`).then(file => stat(file)).then(info => info.isFile()).catch(() => false);
     const errorHtml = await siteFile(`${manifest.basePath ?? ''}/404.html`).then(file => readFile(file, 'utf8')).catch(() => undefined);
@@ -84,6 +95,7 @@ export async function createSiteServer(directory: string, liveClients?: Set<Serv
     if (file !== root && !file.startsWith(`${root}${path.sep}`)) throw new Error('Invalid path');
     const realFile = await realpath(file);
     if (realFile !== realRoot && !realFile.startsWith(`${realRoot}${path.sep}`)) throw new Error('Invalid path');
+    if (privateSitePath('/' + path.relative(realRoot, realFile).split(path.sep).join('/'), siteBasePath)) throw new Error('Invalid path');
     return file;
   }
 
@@ -93,6 +105,7 @@ export async function createSiteServer(directory: string, liveClients?: Set<Serv
     let pathname = '';
     let recoveryState = initialState;
     try {
+      if (searchOrigin && request.headers.host?.toLowerCase() !== searchOrigin.host) { response.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); response.end('{"error":"This host is not allowed."}'); return; }
       pathname = canonicalSitePath(request.url ?? '/');
       const { headers, manifest, redirects, search, errorHtml, home, routes } = liveClients ? await loadState() : initialState;
       recoveryState = { headers, manifest, redirects, search, errorHtml, home, routes };
@@ -103,7 +116,7 @@ export async function createSiteServer(directory: string, liveClients?: Set<Serv
         mcpHandler = next ? createMcpHttpHandler(next) : undefined;
         mcpBuild = manifest.buildId;
       }
-      if (privateSitePath(pathname)) { response.writeHead(404); response.end(); return; }
+      if (privateSitePath(pathname, basePath)) { response.writeHead(404); response.end(); return; }
       if (liveClients && manifest.buildId !== pdfBuild) {
         pdf = await loadPdfRuntime(root);
         pdfHandler = pdf ? createPdfHttpHandler(pdf) : undefined;
@@ -129,7 +142,7 @@ export async function createSiteServer(directory: string, liveClients?: Set<Serv
         return;
       }
       if (extras.search && pathname === `${basePath}/__shoalrun/search`) {
-        try { await bridge(request, response, extras.search); } catch { if (!response.headersSent) { response.writeHead(400, { 'Content-Type': 'application/json' }); response.end('{"error":"The request could not be read."}'); } }
+        try { await bridge(request, response, value => extras.search!(value, { remoteAddress: request.socket.remoteAddress }), searchOrigin?.origin); } catch { if (!response.headersSent) { response.writeHead(400, { 'Content-Type': 'application/json' }); response.end('{"error":"The request could not be read."}'); } }
         return;
       }
       // The public settings a hosted chat publishes. Serving them makes the panel run as the public chat instead of the local preview.
@@ -202,7 +215,7 @@ export async function createSiteServer(directory: string, liveClients?: Set<Serv
         mcpHandler = next ? createMcpHttpHandler(next) : undefined;
         mcpBuild = manifest.buildId;
       }
-      if (privateSitePath(pathname)) { response.writeHead(404); response.end(); return; }
+      if (privateSitePath(pathname, basePath)) { response.writeHead(404); response.end(); return; }
       if (mcp && mcpHandler && pathname === mcp.runtime.path) { await bridgeMcp(request, response, mcpHandler); return; }
 
       const markdown = pathname.endsWith('.md') || !!negotiatedDocument('/', request.headers.accept, [{ url: '/', markdownUrl: '/index.md' }]);

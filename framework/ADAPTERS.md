@@ -84,6 +84,18 @@ The existing `shoalrun serve` and generated Vercel MCP endpoint remain supported
 They use the built-in implementation; a custom host isn't necessary just to run
 MCP.
 
+## Host site search
+
+The server-only `@shoalrun/cli/search/server` entry point prepares a built site's
+search handler for an existing Node application. It accepts host-supplied caller
+identity and counter storage. The standalone `serve --search` command also
+supports a single Node process behind an HTTPS gateway when an explicit public
+origin is configured. See [Search hosting](SEARCH.md) for configuration,
+identity trust, limit behavior, and deployment boundaries.
+
+The existing Vercel search packaging still follows its chat build
+workflow; standalone search-only Vercel packaging is a separate capability.
+
 ## Implement an independent adapter
 
 Use the published schema and the [Python reference adapter](adapters/serving/python/README.md)

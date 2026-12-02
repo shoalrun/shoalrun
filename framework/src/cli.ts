@@ -19,8 +19,8 @@ import { selectApiReferences } from './api-selection.js';
 import { materializeApiPages } from './api-materialize.js';
 import { serveSite, type SiteExtras } from './server.js';
 import { createAskHandler } from './ask-handler.js';
-import { createSearchHandler } from './search-handler.js';
-import { Retriever } from './retrieval.js';
+import { createSearchRuntime } from './search-runtime.js';
+import { clientKeyFromTrustedHeader } from './search-identity.js';
 import { AskLog, analyzeLog, checkLogPath, formatReport, readLog } from './ask-log.js';
 import { readKvLog } from './ask-log-kv.js';
 import { envRedis } from './budget-store.js';
@@ -39,8 +39,8 @@ import { runAuthoringReviewCommand } from './authoring-review-command.js';
 import { writeRecipeDraft } from './recipe-draft.js';
 import { writeIngredientDraft } from './ingredient-draft.js';
 import { buildChunkIndex, embeddingInput } from './index-build.js';
-import { createProvider, embedChunkIndex, readEmbeddings } from './embeddings.js';
-import { embeddingProviderConfig, queryProviderConfig, validateRetrieval } from './retrieval-config.js';
+import { createProvider, embedChunkIndex } from './embeddings.js';
+import { embeddingProviderConfig, validateRetrieval } from './retrieval-config.js';
 import { defaultLogNotice, validateChat } from './chat-config.js';
 import { createSession, turnstilePreviewVerifier } from './turnstile.js';
 import { adaptiveChallenge } from './budget.js';
@@ -162,7 +162,7 @@ try {
     if (chat && result.chat && !result.chat.added) throw new Error(`The chat was requested but not added: ${result.chat.reason}`);
     process.stdout.write(JSON.stringify({ status: 'ok', ...result }, null, 2) + '\n');
   } else if (command === 'serve') {
-    const usage = 'Usage: shoalrun serve <site-directory> [--host HOST] [--port PORT] [--search [--config FILE]] [--ask [--config FILE] [--model MODEL] [--log FILE] [--public-preview] [--reader-view FACET=CHOICE[,CHOICE]]...]';
+    const usage = 'Usage: shoalrun serve <site-directory> [--host HOST] [--port PORT] [--search [--config FILE] [--origin HTTPS-ORIGIN [--caller-header TRUSTED-IDENTITY-HEADER]]] [--ask [--config FILE] [--model MODEL] [--log FILE] [--public-preview] [--reader-view FACET=CHOICE[,CHOICE]]...]';
     if (!subcommand || subcommand.startsWith('--')) throw new Error(usage);
     const options: Record<string, string> = {};
     const serveViews: string[] = [];
@@ -176,35 +176,36 @@ try {
       if (flag === '--public-preview') { if (publicPreview) throw new Error('Duplicate --public-preview'); publicPreview = true; continue; }
       const value = rest[++index];
       if (flag === '--reader-view' && value && !value.startsWith('--')) { serveViews.push(value); continue; }
-      if (!['--host', '--port', '--config', '--model', '--log'].includes(flag) || !value) throw new Error(usage);
+      if (!['--host', '--port', '--config', '--model', '--log', '--origin', '--caller-header'].includes(flag) || !value || value.startsWith('--')) throw new Error(usage);
       if (options[flag] !== undefined) throw new Error(`Duplicate serve option ${flag}`);
       options[flag] = value;
     }
     if (!ask && !search && (options['--model'] || options['--log'] || publicPreview || serveViews.length)) throw new Error('--config, --model, --log, --public-preview, and --reader-view need --ask');
     if (!ask && !search && options['--config']) throw new Error('--config needs --search or --ask');
     if (!ask && (options['--model'] || options['--log'] || publicPreview || serveViews.length)) throw new Error('--model, --log, --public-preview, and --reader-view need --ask');
+    if (!search && (options['--origin'] || options['--caller-header'])) throw new Error('--origin and --caller-header require --search');
+    if (ask && options['--origin']) throw new Error('--origin supports search hosting only; --ask remains a loopback preview');
+    if (options['--caller-header'] && !options['--origin']) throw new Error('--caller-header requires --origin and a gateway that overwrites the identity header');
+    let searchOrigin: URL | undefined;
+    if (options['--origin']) {
+      searchOrigin = new URL(options['--origin']);
+      if (searchOrigin.username || searchOrigin.password || searchOrigin.pathname !== '/' || searchOrigin.search || searchOrigin.hash || (searchOrigin.protocol !== 'https:' && !(searchOrigin.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(searchOrigin.hostname)))) throw new Error('--origin must be an HTTPS origin without a path, credentials, query or fragment; HTTP is supported only on loopback');
+    }
     const host = options['--host'] ?? '127.0.0.1';
     const port = options['--port'] === undefined ? defaultPort() : Number(options['--port']);
     let extras: SiteExtras | undefined;
     const hosts: string[] = [];
     let banner = '';
     if (search) {
-      if (!['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)) throw new Error('--search runs only on a loopback address because embedding queries spend API credits');
+      if (!searchOrigin && !['127.0.0.1', 'localhost', '::1', '[::1]'].includes(host)) throw new Error('--search requires --origin for gateway-hosted use; without it only loopback preview addresses are supported');
       const configFile = options['--config'] ?? await discoverConfig(process.cwd());
       const settings = (await loadConfig(configFile)).value;
-      const chunks = JSON.parse(await readFile(path.join(subcommand, 'ai', 'chunks.json'), 'utf8'));
-      const searchIndex = JSON.parse(await readFile(path.join(subcommand, 'search-index.json'), 'utf8')) as { documents: Array<{ id: string; variant: string; summary: string }> };
-      const pageSummaries = new Map(searchIndex.documents.map(document => [`${document.variant}:${document.id}`, document.summary]));
-      const embeddings = await readEmbeddings(subcommand);
-      const retriever = new Retriever(chunks, embeddings);
-      let embedQuery: ((query: string, signal?: AbortSignal) => Promise<Float32Array>) | undefined;
-      if (embeddings) {
-        const provider = createProvider(queryProviderConfig(validateRetrieval(settings.retrieval), embeddings.meta));
-        if (provider.space !== embeddings.meta.space || (embeddings.meta.backend && provider.backend !== embeddings.meta.backend)) throw new Error(`${provider.model} is not in the embedding space or backend of ${embeddings.meta.model}`);
-        embedQuery = async (query, signal) => (await provider.embed([query], 'query', signal))[0];
-      }
-      extras = { search: createSearchHandler({ retriever, embedQuery, hosts, readerFilters: validateReaderFilters(settings.readerFilters), pageSummaries }) };
-      banner = `Search is on: ${embeddings ? 'semantic retrieval' : 'lexical retrieval; run shoalrun index --embed for semantic results'}.\n`;
+      if (searchOrigin) hosts.push(searchOrigin.host);
+      const addresses = new WeakMap<Request, string>();
+      const clientKey = options['--caller-header'] ? clientKeyFromTrustedHeader(options['--caller-header']) : (request: Request) => addresses.get(request) ?? 'unknown';
+      const handler = await createSearchRuntime({ directory: subcommand, settings, hosts, execution: 'single-process', clientKey });
+      extras = { ...(searchOrigin ? { searchOrigin: searchOrigin.origin } : {}), search: (request, context) => { addresses.set(request, context?.remoteAddress ?? 'unknown'); return handler(request); } };
+      banner = `Search is on${searchOrigin ? ` for ${searchOrigin.origin}` : ' for local preview'}. Caller identity: ${options['--caller-header'] ? `trusted gateway header ${options['--caller-header']}` : 'network peer address'}.\n`;
     }
     if (ask) {
       // The preview spends your API credits on every question, so it answers only on this machine.
@@ -233,7 +234,7 @@ try {
     }
     const server = await serveSite(subcommand, host, port, undefined, extras);
     const listening = (server.address() as AddressInfo).port;
-    for (const name of ['127.0.0.1', 'localhost', '[::1]']) hosts.push(`${name}:${listening}`);
+    if (!searchOrigin) for (const name of ['127.0.0.1', 'localhost', '[::1]']) hosts.push(`${name}:${listening}`);
     process.stdout.write(`Serving ${path.resolve(subcommand)} at http://${host}:${listening}/\n${banner}`);
   } else if (command === 'eval' && subcommand === 'snapshot') {
     if (rest.length !== 1 || rest[0].startsWith('--')) throw new Error('Usage: shoalrun eval snapshot <site-directory>');

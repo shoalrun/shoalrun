@@ -5,6 +5,8 @@ import { createSearchHandler } from './search-handler.js';
 import type { ChunkIndex } from './index-build.js';
 import type { StoredEmbeddings } from './embeddings.js';
 import { prepareSearchPassage } from './search-snippet.js';
+import { memoryBudgetStore, SharedRateLimit } from './budget.js';
+import { clientKeyFromTrustedHeader, type SearchIdentityError } from './search-identity.js';
 
 const prepared = (index: ChunkIndex): ChunkIndex => ({ ...index, chunks: index.chunks.map(chunk => ({ ...chunk, search: prepareSearchPassage(chunk.text) })) });
 
@@ -16,6 +18,79 @@ const embeddings: StoredEmbeddings = { meta: { schemaVersion: 1, provider: 'voya
 const origin = 'http://127.0.0.1:8770';
 const request = (body: unknown, from = origin) => new Request(`${origin}/__shoalrun/search`, { method: 'POST', headers: { origin: from, 'content-type': 'application/json' }, body: JSON.stringify(body) });
 const filters = { facets: { audience: { label: 'Audience', options: { authors: 'Authors', maintainers: 'Maintainers' } } }, typeDefaults: {}, controls: { sidebar: true } };
+
+test('host user identity isolates callers sharing an IP and follows a user across IP changes', async () => {
+  const user = clientKeyFromTrustedHeader('x-auth-request-user');
+  const rate = new SharedRateLimit(memoryBudgetStore(), 1);
+  const keys: string[] = [], reservations: string[] = [];
+  let identityCalls = 0, embeds = 0;
+  const handler = createSearchHandler({
+    retriever: new Retriever(prepared(index), embeddings), hosts: ['127.0.0.1:8770'],
+    clientKey: async incoming => { identityCalls++; await Promise.resolve(); return user(incoming); },
+    rateLimiter: { take: async key => { keys.push(key); return rate.take(key); } },
+    budget: { reserve: async key => { reservations.push(key); return true; } },
+    embedQuery: async () => { embeds++; return new Float32Array([1, 0]); }
+  });
+  const search = (name: string, ip: string) => {
+    const incoming = request({ query: 'boat', variant: 'production|current|en' });
+    incoming.headers.set('x-auth-request-user', name); incoming.headers.set('x-forwarded-for', ip);
+    return handler(incoming);
+  };
+  assert.equal((await search(' tenant:Research, user:Alex  Smith ', '192.0.2.5')).status, 200);
+  assert.equal((await search('tenant:Research, user:Blair', '192.0.2.5')).status, 200);
+  assert.equal((await search('tenant:Research, user:Alex  Smith', '198.51.100.9')).status, 429);
+  assert.deepEqual(keys, ['tenant:Research, user:Alex  Smith', 'tenant:Research, user:Blair', 'tenant:Research, user:Alex  Smith']);
+  assert.deepEqual(reservations, keys.slice(0, 2));
+  assert.equal(identityCalls, 3, 'async resolver called exactly once per valid request');
+  assert.equal(embeds, 2);
+});
+
+test('configured missing and failed identities refuse work even when counters are disabled', async () => {
+  for (const limited of [true, false]) {
+    for (const identity of [undefined, null, '', '   ', 42, {}, 'x'.repeat(1025), new Error('private authentication detail')]) {
+      let identities = 0, counterCalls = 0, embeds = 0;
+      const diagnostics: SearchIdentityError[] = [];
+      const handler = createSearchHandler({
+        retriever: new Retriever(prepared(index), embeddings), hosts: ['127.0.0.1:8770'],
+        clientKey: async () => { identities++; if (identity instanceof Error) throw identity; return identity as string; },
+        onIdentityError: async reason => { diagnostics.push(reason); throw new Error('diagnostic sink unavailable'); },
+        ...(limited ? { rateLimiter: { take: async () => { counterCalls++; return { allowed: true, retryAfterSeconds: 1 }; } }, budget: { reserve: async () => { counterCalls++; return true; } } } : {}),
+        embedQuery: async () => { embeds++; return new Float32Array([1, 0]); }
+      });
+      const response = await handler(request({ query: 'boat', variant: 'production|current|en' }));
+      const missing = identity === undefined || identity === null || typeof identity === 'string' && !identity.trim();
+      assert.equal(response.status, missing ? 401 : 503);
+      assert.doesNotMatch(await response.text(), /private authentication|diagnostic sink/);
+      assert.deepEqual(diagnostics, missing ? [] : [identity instanceof Error ? 'resolver-failed' : 'invalid-identity']);
+      assert.equal(identities, 1);
+      assert.equal(counterCalls, 0);
+      assert.equal(embeds, 0);
+    }
+  }
+});
+
+test('caller identity is resolved only after request validation and no headers are implicitly trusted', async () => {
+  let identities = 0;
+  const identityHandler = createSearchHandler({ retriever: new Retriever(prepared(index)), hosts: ['127.0.0.1:8770'], clientKey: () => { identities++; return 'verified-user'; } });
+  assert.equal((await identityHandler(request({ query: '', variant: 'production|current|en' }))).status, 400);
+  assert.equal((await identityHandler(request({ query: 'boat', variant: 'production|current|en' }, 'https://other.example'))).status, 403);
+  assert.equal(identities, 0);
+  const keys: string[] = [];
+  const handler = createSearchHandler({ retriever: new Retriever(prepared(index)), hosts: ['127.0.0.1:8770'], rateLimiter: { take: async key => { keys.push(key); return { allowed: true, retryAfterSeconds: 1 }; } } });
+  for (const user of ['spoofed-one', 'spoofed-two']) {
+    const incoming = request({ query: 'boat', variant: 'production|current|en' }); incoming.headers.set('x-auth-request-user', user);
+    assert.equal((await handler(incoming)).status, 200);
+  }
+  assert.deepEqual(keys, ['shared', 'shared']);
+});
+
+test('valid caller IDs preserve opaque characters and accept the documented length bound', async () => {
+  const key = 'A,'.repeat(512);
+  const keys: string[] = [];
+  const handler = createSearchHandler({ retriever: new Retriever(prepared(index)), hosts: ['127.0.0.1:8770'], clientKey: () => ` ${key} `, budget: { reserve: async () => true }, rateLimiter: { take: async key => { keys.push(key); return { allowed: true, retryAfterSeconds: 1 }; } } });
+  assert.equal((await handler(request({ query: 'boat', variant: 'production|current|en' }))).status, 200);
+  assert.deepEqual(keys, [key]);
+});
 
 test('local search ranks semantic passages and filters by publication and reader view', async () => {
   let calls = 0;

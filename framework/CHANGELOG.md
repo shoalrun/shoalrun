@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0 — 2026-12-02
+
+- Run search on a single Node process with in-memory counters, or disable all
+  search limits with `search.limits: false`. Individual limits also accept
+  `false`; custom hosts can supply a counter store and a stable namespace.
+- Identify search callers through a synchronous or asynchronous host callback,
+  or an explicitly configured trusted gateway user header, so users sharing a
+  network can have independent limits.
+- Support single-node `serve --search` behind an HTTPS gateway with an explicit
+  public origin. Share search preparation with hosted adapters and keep private
+  search indexes out of HTTP static responses. See [Search hosting](SEARCH.md).
+- Update the dependency lock to patched `cross-spawn` and `ws` releases; refresh
+  the documentation tooling's XML parser dependency for current advisories.
+
 ## 1.3.1 — 2026-11-18
 
 - **Find text in inactive tabs.** Browser Find (Ctrl+F / Cmd+F) now reveals the

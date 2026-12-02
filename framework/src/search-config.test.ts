@@ -13,3 +13,12 @@ test('search limits reject unknown settings and invalid counts', () => {
     assert.throws(() => validateSearch({ limits: { [key]: value } }), new RegExp(`search.limits.${key}`));
   }
 });
+
+test('search can disable all or selected limit dimensions and configure explicit storage scope', () => {
+  assert.equal(validateSearch({ limits: false }).limits, false);
+  assert.deepEqual(validateSearch({ limits: { perCallerPerDay: false, perCallerPerMinute: false, perDay: 2500 } }).limits, { perCallerPerDay: false, perCallerPerMinute: false, perDay: 2500 });
+  assert.deepEqual(validateSearch({ store: { provider: 'memory' }, namespace: 'internal-docs.v1' }).store, { provider: 'memory' });
+  assert.deepEqual(validateSearch({ store: { provider: 'upstash', urlEnv: 'COUNTER_URL', tokenEnv: 'COUNTER_TOKEN' } }).store, { provider: 'upstash', urlEnv: 'COUNTER_URL', tokenEnv: 'COUNTER_TOKEN' });
+  for (const store of [false, null, [], { provider: 'unknown' }, { provider: 'memory', token: 'private' }, { provider: 'upstash' }, { provider: 'upstash', urlEnv: 'https://example.com', tokenEnv: 'TOKEN' }]) assert.throws(() => validateSearch({ store }), /search.store/);
+  for (const namespace of ['', 'a b', '../site', 5, 'x'.repeat(129)]) assert.throws(() => validateSearch({ namespace }), /search.namespace/);
+});

@@ -18,7 +18,8 @@
     "./components": "./dist/components.js",
     "./content/server": "./dist/content-rest-server.js",
     "./pdf/server": "./dist/pdf-http.js",
-    "./mcp/server": "./dist/mcp-server.js"
+    "./mcp/server": "./dist/mcp-server.js",
+    "./search/server": "./dist/search-runtime.js"
   },
   "files": [
     "dist",
@@ -39,6 +40,7 @@
     "AUTHORING.md",
     "CODE-REFERENCES.md",
     "DEPLOYMENT-PROFILES.md",
+    "SEARCH.md",
     "schemas/code-reference.schema.json",
     "adapters/python",
     "adapters/typescript",

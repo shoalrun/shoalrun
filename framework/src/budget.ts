@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 // cached answers, cards, and excerpts, and shows the closest pages for everything else, so it degrades and never switches off.
 // The counters live in a store the host provides (a Redis or KV service on a serverless host); the memory store below serves one process.
 export type BudgetStore = {
-  // Add to a counter, start it with a lifetime if it is new, and return the new total.
+  // Atomically add a signed integer to a counter and return its nonnegative integer total.
+  // Create it with ttlSeconds only on first use; later increments must not extend its lifetime.
   add(key: string, amount: number, ttlSeconds: number): Promise<number>;
   get(key: string): Promise<number>;
 };
@@ -12,8 +13,10 @@ export type BudgetStore = {
 export type BudgetLimits = { perCaller: number; perDay: number };
 export type BudgetReservation = { readonly callerKey: string; readonly siteKey: string };
 
-export function memoryBudgetStore(now: () => number = Date.now): BudgetStore {
+export function memoryBudgetStore(now: () => number = Date.now, options: { maxEntries?: number } = {}): BudgetStore {
+  if (options.maxEntries !== undefined && (!Number.isSafeInteger(options.maxEntries) || options.maxEntries < 1)) throw new Error('Memory counter capacity must be a positive whole number');
   const counters = new Map<string, { total: number; expires: number }>();
+  let capacitySweepAt = -Infinity;
   const live = (key: string) => {
     const entry = counters.get(key);
     if (entry && entry.expires <= now()) { counters.delete(key); return undefined; }
@@ -21,11 +24,16 @@ export function memoryBudgetStore(now: () => number = Date.now): BudgetStore {
   };
   return {
     async add(key, amount, ttlSeconds) {
-      const entry = live(key) ?? { total: 0, expires: now() + ttlSeconds * 1000 };
+      let entry = live(key);
+      if (!entry && options.maxEntries !== undefined && counters.size >= options.maxEntries) {
+        if (now() >= capacitySweepAt) { for (const name of counters.keys()) live(name); capacitySweepAt = now() + 1000; }
+        if (counters.size >= options.maxEntries) throw new Error('Memory counter capacity reached');
+      }
+      entry ??= { total: 0, expires: now() + ttlSeconds * 1000 };
       entry.total += amount;
       counters.set(key, entry);
       // Bounded by the number of callers in a day; drop expired counters when it grows.
-      if (counters.size > 10_000) for (const name of [...counters.keys()]) live(name);
+      if (options.maxEntries === undefined && counters.size > 10_000) for (const name of [...counters.keys()]) live(name);
       return entry.total;
     },
     async get(key) { return live(key)?.total ?? 0; }

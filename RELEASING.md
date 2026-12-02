@@ -2,20 +2,20 @@
 
 Shoalrun 1.x is the stable release line. This checklist describes release preparation; checked source and a successful build are not evidence that a package has been published or a site deployed.
 
-## 1.3.1 release scope
+## 1.4.0 release scope
 
-Reveal inactive authored tabs through browser Find in supporting browsers,
-preserving keyboard controls, synchronization, equal-height layouts, and print
-output. Fix CVE-2026-112366 in development documentation tools with a reviewed
-local Picomatch security fork. Keep the original full and production npm audit
-gates, without advisory exemptions.
+Support single-process search with optional external counters, disabled limit
+dimensions, host-supplied user identity, and gateway-hosted production serving.
+Keep existing shared-store deployments compatible, protect private search data,
+and publish the matching configuration, hosting, and API documentation. Keep the
+full and production npm audit gates without advisory exemptions.
 
 ## Coordinated release command
 
 Run from the framework repository with the documentation checkout beside it:
 
 ```sh
-npm run release -- 1.3.1
+npm run release -- 1.4.0
 ```
 
 This prepares versions, builds a bootstrap compiler, exports and imports the
