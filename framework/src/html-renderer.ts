@@ -48,7 +48,7 @@ export function renderHtmlWithHeadings(tree: any, highlighter?: CodeHighlighter,
           node.properties = { ...node.properties, id };
           used.add(id);
         }
-        if (!node.properties?.className?.includes('doc-step-heading-toc-ignore')) headings.push({ depth, id, title });
+        if (!node.properties?.className?.some((name: string) => ['doc-step-heading-toc-ignore', 'doc-heading-toc-ignore'].includes(name))) headings.push({ depth, id, title });
         if (typeof sectionId === 'string' && sectionId !== id) aliases.set(node, sectionId);
       }
     }

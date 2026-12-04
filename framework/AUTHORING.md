@@ -2,6 +2,16 @@
 
 Detailed CLI and library contracts for project inspection, isolated validation, review, and preview. For installation and a first project, start with the [package README](README.md).
 
+## Related-reading table of contents
+
+In CLI `1.4.1`, use `<RelatedReading toc="ignore" />` to omit its
+generated group headings (such as “Read first” and “Next steps”) from the page
+table of contents. The headings, anchor IDs, and Markdown remain available.
+This works with both `layout="list"` and `layout="cards"`. Omit `toc` or set
+`toc="include"` to include the headings, preserving the existing default.
+An authored `## Related reading` heading remains a separate TOC entry. A
+`relation` filter generates no group headings, so `toc` has no effect there.
+
 ## Project and reference tools
 
 Available since `0.1.0-alpha.18`. Product-aware publication selection preserves

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1 — 2026-12-04
+
+- Suppress generated related-reading group headings in the page table of
+  contents with `<RelatedReading toc="ignore" />`. Headings and anchors remain
+  available in the page and Markdown; the default continues to include them.
+
 ## 1.4.0 — 2026-12-02
 
 - Run search on a single Node process with in-memory counters, or disable all

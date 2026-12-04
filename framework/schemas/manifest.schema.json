@@ -235,6 +235,7 @@
       "properties": {
         "component": { "enum": ["DocCard", "DocCards", "DocCollection", "RelatedReading"] },
         "layout": { "enum": ["list", "cards"] },
+        "toc": { "enum": ["include", "ignore"] },
         "doc": { "$ref": "#/$defs/nonemptyString" },
         "docs": { "$ref": "#/$defs/stringList", "type": "array", "uniqueItems": true },
         "relatedTo": { "$ref": "#/$defs/nonemptyString" },

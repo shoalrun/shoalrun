@@ -6,7 +6,7 @@ import { heading, link, list, paragraph, text } from './content.js';
 import { readerFilterAttribute } from './reader-filters.js';
 
 export type Relationship = { id: string; from: string; to: string; type: 'next-step' | 'see-also' | 'prerequisite' | 'reference' | 'advanced' | 'not-confused-with'; reason: string; order?: number };
-export type CardRequest = { component: 'DocCard' | 'DocCards' | 'DocCollection' | 'RelatedReading'; layout?: 'list' | 'cards'; doc?: string; docs?: string[]; relatedTo?: string; relation?: Relationship['type']; type?: string; tag?: string; operation?: string; audience?: string; orderBy?: 'title' | 'id' | 'date' | 'releaseVersion'; limit?: number; exclude?: string[]; pin?: string[]; empty?: string };
+export type CardRequest = { component: 'DocCard' | 'DocCards' | 'DocCollection' | 'RelatedReading'; layout?: 'list' | 'cards'; toc?: 'include' | 'ignore'; doc?: string; docs?: string[]; relatedTo?: string; relation?: Relationship['type']; type?: string; tag?: string; operation?: string; audience?: string; orderBy?: 'title' | 'id' | 'date' | 'releaseVersion'; limit?: number; exclude?: string[]; pin?: string[]; empty?: string };
 export type CardUse = { targets: string[]; queries: CardRequest[] };
 const object = (value: unknown): value is Record<string, any> => !!value && typeof value === 'object' && !Array.isArray(value);
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
@@ -67,7 +67,7 @@ export function publicationRelationships(edges: Relationship[], registry: Map<st
 export function cardComponent(node: any, file: string): any {
   const fail = (message: string): never => { throw new Error(`${file}: <${node.name}> ${message}`); };
   if (node.type !== 'mdxJsxFlowElement' || node.children?.length) fail('must be a standalone empty element');
-  const allowed = node.name === 'RelatedReading' ? ['relatedTo', 'relation', 'layout', 'empty'] : node.name === 'DocCard' ? ['doc'] : node.name === 'DocCards'
+  const allowed = node.name === 'RelatedReading' ? ['relatedTo', 'relation', 'layout', 'empty', 'toc'] : node.name === 'DocCard' ? ['doc'] : node.name === 'DocCards'
     ? ['docs', 'relatedTo', 'relation', 'empty']
     : ['type', 'tag', 'operation', 'audience', 'orderBy', 'limit', 'exclude', 'pin', 'empty'];
   const request: any = { component: node.name };
@@ -95,6 +95,7 @@ export function cardComponent(node: any, file: string): any {
   }
   if (request.relation && !relationTypes.has(request.relation)) fail(`has unsupported relation ${request.relation}`);
   if (request.layout && !['list', 'cards'].includes(request.layout)) fail('layout must be list or cards');
+  if (request.toc && !['include', 'ignore'].includes(request.toc)) fail('toc must be include or ignore');
   if (request.orderBy && !['title', 'id', 'date', 'releaseVersion'].includes(request.orderBy)) fail('orderBy must be title, id, date, or releaseVersion');
   return { type: 'docCards', request, sourceFile: file };
 }
@@ -186,7 +187,9 @@ export function resolveCardTree(tree: any, current: Document, documents: Map<str
     if (request.component === 'RelatedReading' && !request.relation) {
       return Object.entries(relationLabels).flatMap(([type, label]) => {
         const entries = selected.filter(item => item.relation === type);
-        return entries.length ? [heading(3, label), render(entries)] : [];
+        const title = heading(3, label);
+        if (request.toc === 'ignore') title.data = { hProperties: { className: ['doc-heading-toc-ignore'] } };
+        return entries.length ? [title, render(entries)] : [];
       });
     }
     return render(selected);

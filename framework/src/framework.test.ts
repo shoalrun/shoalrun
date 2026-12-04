@@ -2706,6 +2706,27 @@ test('related reading groups plain links by purpose and offers optional cards', 
   assert.match(markdown, /\[Alpha\]\([^)]*alpha\.md\) — Learn the basics\./);
   for (const hidden of ['Start here', 'Card description', 'Secret relationship.', 'French relationship.', '### Related topics']) assert.ok(!markdown.includes(hidden), hidden);
   assert.equal(manifest.documents.find(doc => doc.id === 'home')!.cardQueries[0].component, 'RelatedReading');
+  assert.match(html, /<a href="#read-first">Read first<\/a>/);
+  const baselineMarkdown = markdown;
+  for (const layout of ['list', 'cards']) {
+    await f.page('00-home', 'home', {}, `## Related reading\n\n<RelatedReading toc="ignore" layout="${layout}" />`);
+    manifest = await compile(f.configFile, f.output);
+    html = await readFile(path.join(f.output, 'home/index.html'), 'utf8');
+    markdown = await readFile(path.join(f.output, 'home.md'), 'utf8');
+    assert.match(html, /<h3 class="doc-heading-toc-ignore" id="read-first">Read first<\/h3>/);
+    assert.match(html, /<a href="#related-reading">Related reading<\/a>/);
+    for (const id of ['read-first', 'next-steps', 'reference-while-working', 'go-deeper', 'often-confused-with']) {
+      assert.doesNotMatch(html, new RegExp(`<a href="#${id}">`));
+    }
+    assert.equal(manifest.documents.find(doc => doc.id === 'home')!.cardQueries[0].toc, 'ignore');
+    if (layout === 'list') assert.equal(markdown, baselineMarkdown);
+    else assert.match(markdown, /### Read first/);
+  }
+  await f.page('00-home', 'home', {}, '## Related reading\n\n<RelatedReading toc="include" />');
+  await compile(f.configFile, f.output);
+  html = await readFile(path.join(f.output, 'home/index.html'), 'utf8');
+  assert.match(html, /<a href="#read-first">Read first<\/a>/);
+  assert.doesNotMatch(html, /doc-heading-toc-ignore/);
   await f.page('00-home', 'home', {}, '<RelatedReading relation="prerequisite" layout="cards" />');
   await compile(f.configFile, f.output);
   html = await readFile(path.join(f.output, 'home/index.html'), 'utf8');
@@ -2719,6 +2740,10 @@ test('related reading groups plain links by purpose and offers optional cards', 
   assert.match(await readFile(path.join(f.output, 'home.md'), 'utf8'), /Nothing yet\./);
   for (const [body, error] of [
     ['<RelatedReading layout="tiles" />', /layout must be list or cards/],
+    ['<RelatedReading toc="maybe" />', /toc must be include or ignore/],
+    ['<RelatedReading toc={false} />', /toc must be nonempty text/],
+    ['<RelatedReading toc="ignore" toc="include" />', /unknown or duplicate attribute toc/],
+    ['<DocCards relation="prerequisite" toc="ignore" />', /unknown or duplicate attribute toc/],
     ['<RelatedReading relation="unknown" />', /unsupported relation/],
     ['<RelatedReading docs={["alpha"]} />', /unknown or duplicate/],
     ['<RelatedReading relatedTo="draft" />', /unavailable/]
