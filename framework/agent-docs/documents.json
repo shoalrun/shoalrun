@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "configDigest": "0769ad607823e034ddb761ad14ed658ce24e15ecc12541c51799ce49dee0637f",
+  "configDigest": "04630435f0142f249e6a95280e38aaad192e525406023f09aa802f486d07d8d7",
   "searchSynonyms": [
     [
       "walkthrough",
@@ -240,6 +240,7 @@
     "content/changelog/2026-11-15-serving-tables.mdx",
     "content/changelog/2026-11-18-tabs-find.mdx",
     "content/changelog/2026-12-02-search-hosting.mdx",
+    "content/changelog/2026-12-04-related-reading-toc.mdx",
     "content/changelog/authoring-preview.mdx",
     "content/changelog/authoring-search.mdx",
     "content/changelog/authoring-tools.mdx",
@@ -4140,6 +4141,70 @@
       "digest": "96e8794a41b7c04116d32ec8768bccf818939a1f3fb2e9e77a99fef65c681a51"
     },
     {
+      "id": "change.related-reading-toc",
+      "demo": false,
+      "type": "changelog-entry",
+      "title": "Control related-reading TOC entries",
+      "summary": "Keep related-reading group headings out of the page table of contents.",
+      "subjectLifecycle": null,
+      "variant": {
+        "channel": "production",
+        "version": "current",
+        "language": "en"
+      },
+      "url": "/changelog/related-reading-toc",
+      "markdownUrl": "/changelog/related-reading-toc.md",
+      "navigationTab": {
+        "id": "project-updates",
+        "label": "Project",
+        "variant": {
+          "channel": "production",
+          "version": "current",
+          "language": "en"
+        },
+        "url": "/status",
+        "markdownUrl": "/status.md",
+        "indexUrl": "/.well-known/shoalrun/navigation/project-updates-50f26fe22670.txt"
+      },
+      "indexable": true,
+      "updated": "2026-12-04",
+      "contentDigest": "7e8b4d2a4ec370cd6f7d5679254cea572fddbb87046245ec771be457d0b1e455",
+      "breadcrumbs": [
+        {
+          "label": "Project",
+          "url": "/status"
+        },
+        {
+          "label": "Changelog"
+        },
+        {
+          "label": "1.4.1: Related-reading TOC entries",
+          "url": "/changelog/related-reading-toc"
+        }
+      ],
+      "area": [
+        "components",
+        "project"
+      ],
+      "subarea": [
+        "components-navigation",
+        "project-releases"
+      ],
+      "readerFilters": {},
+      "cardTargets": [],
+      "cardQueries": [],
+      "snippets": [],
+      "apiEmbeds": [],
+      "focusedContractUrl": null,
+      "focusedContractBytes": null,
+      "focusedContractDigest": null,
+      "sections": [],
+      "markdownBytes": 1396,
+      "markdownTokens": 379,
+      "markdownTokenEncoding": "cl100k_base",
+      "digest": "04b52a12f6275b2867d13f4b2b63e040e6ef9b70ebe79563b68c7c62fff741d2"
+    },
+    {
       "id": "change.authoring-preview",
       "demo": false,
       "type": "changelog-entry",
@@ -4361,8 +4426,8 @@
         "indexUrl": "/.well-known/shoalrun/navigation/project-updates-50f26fe22670.txt"
       },
       "indexable": true,
-      "updated": "2026-12-02",
-      "contentDigest": "160a094c0ea277f21153e4c7fa2d1bf20ccc7c20151e723fd9e1fd4c5b6f9096",
+      "updated": "2026-12-04",
+      "contentDigest": "3d976508c8f402568a4c9dd4ff3a7ff638c1bc83e09961d514e209894a5e6776",
       "breadcrumbs": [
         {
           "label": "Project",
@@ -4380,6 +4445,7 @@
       "subarea": "project-releases",
       "readerFilters": {},
       "cardTargets": [
+        "change.related-reading-toc",
         "change.search-hosting",
         "change.tabs-find",
         "change.serving-tables",
@@ -4425,10 +4491,10 @@
       "focusedContractBytes": null,
       "focusedContractDigest": null,
       "sections": [],
-      "markdownBytes": 7040,
-      "markdownTokens": 1859,
+      "markdownBytes": 7245,
+      "markdownTokens": 1920,
       "markdownTokenEncoding": "cl100k_base",
-      "digest": "6c86226fb80e3126d8c1f205f42e08867035f99c11a02bc2f2f17f1cec7cabf3"
+      "digest": "cb187f3281c510729563bffbbb2cd73ca34b53191414fd5fbedff74ed87bbef2"
     },
     {
       "id": "change.mcp-hosting",
@@ -7228,8 +7294,8 @@
         "indexUrl": "/.well-known/shoalrun/navigation/reference-tab-50f26fe22670.txt"
       },
       "indexable": true,
-      "updated": "2026-10-27",
-      "contentDigest": "02bc8dd34b1cbaf3caf908aeffe6d38fac907c62b207eefb96a6246249134403",
+      "updated": "2026-12-04",
+      "contentDigest": "8babfb3849a6612aac61514609ec6dfce2cfaa369a98babbcbd8421ebee5d852",
       "breadcrumbs": [
         {
           "label": "Reference",
@@ -7255,7 +7321,8 @@
       ],
       "cardQueries": [
         {
-          "component": "RelatedReading"
+          "component": "RelatedReading",
+          "toc": "ignore"
         }
       ],
       "snippets": [],
@@ -7264,10 +7331,10 @@
       "focusedContractBytes": null,
       "focusedContractDigest": null,
       "sections": [],
-      "markdownBytes": 3009,
-      "markdownTokens": 650,
+      "markdownBytes": 4284,
+      "markdownTokens": 913,
       "markdownTokenEncoding": "cl100k_base",
-      "digest": "763a22beb095fadc8961c1450ebbe4eaf47da611505f120efe2a7dbbac5b0c1c"
+      "digest": "4430eee03170ff24a78342ddaa5cef571dab5ad7a1b49217e4f2ff8a94199889"
     },
     {
       "id": "guide.component.steps",
@@ -8650,8 +8717,8 @@
         "indexUrl": "/.well-known/shoalrun/navigation/docs-50f26fe22670.txt"
       },
       "indexable": true,
-      "updated": "2026-12-02",
-      "contentDigest": "1baa2a399c90891cae74b61a6346cd8f297684963e40dc3f84d4cb91cd098a7c",
+      "updated": "2026-12-04",
+      "contentDigest": "710c75e46c37462a930c17a55320bb948b3746296429d9667b36001320b14515",
       "breadcrumbs": [
         {
           "label": "Docs",
@@ -8695,8 +8762,8 @@
           "depth": 2,
           "markdownUrl": "/configuration.sections/understand-the-three-stages.md",
           "parentMarkdownUrl": "/configuration.md",
-          "parentDigest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79",
-          "digest": "1b86baf143e70290efea3f9d4f5404afced320714495584dec0ebcde011b221f",
+          "parentDigest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834",
+          "digest": "80b84dcd3c5bea2f5928e5610b21a305eff6bfe81b17eba245252df4985ad780",
           "markdownBytes": 3758,
           "markdownTokens": 741,
           "markdownTokenEncoding": "cl100k_base"
@@ -8707,8 +8774,8 @@
           "depth": 2,
           "markdownUrl": "/configuration.sections/start-with-one-working-file.md",
           "parentMarkdownUrl": "/configuration.md",
-          "parentDigest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79",
-          "digest": "af8e0cce4a943065b135ef51c4c4819f57e46ffa4814335389ba9206f2e98866",
+          "parentDigest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834",
+          "digest": "1a5a259217f4f6e0fb929d0df44d843ee7a4d98e2d6d73b022e77c03368325a0",
           "markdownBytes": 2884,
           "markdownTokens": 698,
           "markdownTokenEncoding": "cl100k_base"
@@ -8719,8 +8786,8 @@
           "depth": 2,
           "markdownUrl": "/configuration.sections/extract-a-section-with-include.md",
           "parentMarkdownUrl": "/configuration.md",
-          "parentDigest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79",
-          "digest": "94c703dac5a963a4d28cea51c7b53a33ba0f654a2960ba68b11fc58c322c1e4d",
+          "parentDigest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834",
+          "digest": "2f31a8cbd564296cdf8a8e73580435c8e218be7790bb5f0d13a2cf73a29cd419",
           "markdownBytes": 3101,
           "markdownTokens": 704,
           "markdownTokenEncoding": "cl100k_base"
@@ -8731,8 +8798,8 @@
           "depth": 2,
           "markdownUrl": "/configuration.sections/share-defaults-through-extends.md",
           "parentMarkdownUrl": "/configuration.md",
-          "parentDigest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79",
-          "digest": "429335a8986f1982752556a164c41256bb37f36bef06efc7e1b723d3fd7b4e1d",
+          "parentDigest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834",
+          "digest": "e2624018577c8fb1fd97996ecbe231dadb766d33ef821b26c5656871012f87f6",
           "markdownBytes": 5192,
           "markdownTokens": 1133,
           "markdownTokenEncoding": "cl100k_base"
@@ -8743,8 +8810,8 @@
           "depth": 2,
           "markdownUrl": "/configuration.sections/change-inherited-lists-deliberately.md",
           "parentMarkdownUrl": "/configuration.md",
-          "parentDigest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79",
-          "digest": "ebab1f5b53ee1405c0cf1dff81e6e89030b35bcf9f29191841f7d1d718db4c1e",
+          "parentDigest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834",
+          "digest": "7cee8ef33d542c927174fbd1d84e20215b5601edb5a342b406172da60ab73674",
           "markdownBytes": 3585,
           "markdownTokens": 809,
           "markdownTokenEncoding": "cl100k_base"
@@ -8755,8 +8822,8 @@
           "depth": 2,
           "markdownUrl": "/configuration.sections/understand-where-paths-point.md",
           "parentMarkdownUrl": "/configuration.md",
-          "parentDigest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79",
-          "digest": "4c74094a094e3e0472b96dab6a180931ee9a0ef513af1be99c0095a295ead69d",
+          "parentDigest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834",
+          "digest": "57201b212f301903e4bb87694a6284b358016ff27175b155b1d7ede3723d0e57",
           "markdownBytes": 3480,
           "markdownTokens": 724,
           "markdownTokenEncoding": "cl100k_base"
@@ -8767,8 +8834,8 @@
           "depth": 2,
           "markdownUrl": "/configuration.sections/separate-config-inheritance-from-page-metadata.md",
           "parentMarkdownUrl": "/configuration.md",
-          "parentDigest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79",
-          "digest": "6df78af3e2b716aac072a69a5b1bf256b4311067d723b6f6627d2804f5dc7013",
+          "parentDigest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834",
+          "digest": "aa2552ee05c786431ed14d75d413a2517cfd03d51ad228264517ce07f32d0209",
           "markdownBytes": 3438,
           "markdownTokens": 724,
           "markdownTokenEncoding": "cl100k_base"
@@ -8779,8 +8846,8 @@
           "depth": 2,
           "markdownUrl": "/configuration.sections/inspect-and-validate-changes.md",
           "parentMarkdownUrl": "/configuration.md",
-          "parentDigest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79",
-          "digest": "6470200eb200f5efee974ca63fb6eb21bd1825ba36b3fb48fa4a50c4b27cd67a",
+          "parentDigest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834",
+          "digest": "fe7675bf6cf7bbaf48a57b22b2323b56c75f15552a6ece8d977f476e105f7acb",
           "markdownBytes": 5496,
           "markdownTokens": 1086,
           "markdownTokenEncoding": "cl100k_base"
@@ -8791,8 +8858,8 @@
           "depth": 2,
           "markdownUrl": "/configuration.sections/build-several-sites-from-shared-content.md",
           "parentMarkdownUrl": "/configuration.md",
-          "parentDigest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79",
-          "digest": "2f4c138312e8804c54d77e87c69e678498d4b54251bbf91c770cf1ef9446a3f3",
+          "parentDigest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834",
+          "digest": "7b1d1fa2b622669455809c74e84cbc7409db43e01edc580fd74b676889010e64",
           "markdownBytes": 2020,
           "markdownTokens": 457,
           "markdownTokenEncoding": "cl100k_base"
@@ -8803,8 +8870,8 @@
           "depth": 2,
           "markdownUrl": "/configuration.sections/related-reading.md",
           "parentMarkdownUrl": "/configuration.md",
-          "parentDigest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79",
-          "digest": "9bc62e83d321a07ef3623262068d7760783e35d361812f7bc4f2e43af05f4b90",
+          "parentDigest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834",
+          "digest": "6c686d8e5557da280c70318d21084208d94b0d600b14d624d90b4ffe5b15971b",
           "markdownBytes": 2018,
           "markdownTokens": 459,
           "markdownTokenEncoding": "cl100k_base"
@@ -8813,7 +8880,7 @@
       "markdownBytes": 20500,
       "markdownTokens": 4166,
       "markdownTokenEncoding": "cl100k_base",
-      "digest": "ceff7fe18ba34dbc1cd4ae04d609c77ffad9b2f3a17d9baa4d98ef10b9701c79"
+      "digest": "6af71c99f3ea58c91d96b81279ad3f9c173c6b60093718a2f522effd8e7ee834"
     },
     {
       "id": "guide.site-mcp",
@@ -12128,8 +12195,8 @@
         "indexUrl": "/.well-known/shoalrun/navigation/examples-tab-50f26fe22670.txt"
       },
       "indexable": true,
-      "updated": "2026-12-02",
-      "contentDigest": "608f2d3a5406ec438a6320854e82f7f3be8eaab5305b1bd1500c41eb07410ff9",
+      "updated": "2026-12-04",
+      "contentDigest": "4b5f2588d1db0808de66d010afef51eb7df4e2019a92a5cbc9ce27a2a1657796",
       "breadcrumbs": [
         {
           "label": "Examples",
@@ -12171,8 +12238,8 @@
           "depth": 2,
           "markdownUrl": "/config/examples.sections/feature-showcase.md",
           "parentMarkdownUrl": "/config/examples.md",
-          "parentDigest": "ce4c2bbaeb990027454c30f68d414b9c46f783a182ef5305a584e3a468e10f2c",
-          "digest": "f60e2162e454da3048ff95962653478b0cd1477272a38a0cda00fc3719dd0fcd",
+          "parentDigest": "0dfea863f4eebe1f2498ba523304d6ee2bdaef362050e6ecdd1067d422872d28",
+          "digest": "50b344dc4f916ce9b4215e3cb8dfc549b99fd7bf1bd7def5ea9a139798791ea5",
           "markdownBytes": 3248,
           "markdownTokens": 779,
           "markdownTokenEncoding": "cl100k_base"
@@ -12183,8 +12250,8 @@
           "depth": 2,
           "markdownUrl": "/config/examples.sections/minimal-site.md",
           "parentMarkdownUrl": "/config/examples.md",
-          "parentDigest": "ce4c2bbaeb990027454c30f68d414b9c46f783a182ef5305a584e3a468e10f2c",
-          "digest": "19d90e62d91df105660d48116be8d88f453364d95482935246e51b9ac87c843f",
+          "parentDigest": "0dfea863f4eebe1f2498ba523304d6ee2bdaef362050e6ecdd1067d422872d28",
+          "digest": "e43137898c9c21c9588aebf1f439ac5df810a9323206ae5133a8fdbaaaa8574d",
           "markdownBytes": 3126,
           "markdownTokens": 771,
           "markdownTokenEncoding": "cl100k_base"
@@ -12195,8 +12262,8 @@
           "depth": 2,
           "markdownUrl": "/config/examples.sections/parcel-api-documentation.md",
           "parentMarkdownUrl": "/config/examples.md",
-          "parentDigest": "ce4c2bbaeb990027454c30f68d414b9c46f783a182ef5305a584e3a468e10f2c",
-          "digest": "f06a990d5d6eb39069c95fb0b8ebf3602efdfe0224b87a5d0b7d265930d2470a",
+          "parentDigest": "0dfea863f4eebe1f2498ba523304d6ee2bdaef362050e6ecdd1067d422872d28",
+          "digest": "17c7a17a42645edcd8c99828cda2c50dc4faa0ebd0a3f7a9e9cc8f12bc058494",
           "markdownBytes": 5800,
           "markdownTokens": 1385,
           "markdownTokenEncoding": "cl100k_base"
@@ -12207,8 +12274,8 @@
           "depth": 2,
           "markdownUrl": "/config/examples.sections/multilingual-help-center.md",
           "parentMarkdownUrl": "/config/examples.md",
-          "parentDigest": "ce4c2bbaeb990027454c30f68d414b9c46f783a182ef5305a584e3a468e10f2c",
-          "digest": "2eed9a5752b73fe555a0bdef80e013deb124b37b86aa718b10e92f02f0310ef7",
+          "parentDigest": "0dfea863f4eebe1f2498ba523304d6ee2bdaef362050e6ecdd1067d422872d28",
+          "digest": "138b699ede89317d1a71db3365b16bd63e183f6a8d1b39eeddc7a335279ecbe5",
           "markdownBytes": 4090,
           "markdownTokens": 1009,
           "markdownTokenEncoding": "cl100k_base"
@@ -12219,8 +12286,8 @@
           "depth": 2,
           "markdownUrl": "/config/examples.sections/shared-company-preset.md",
           "parentMarkdownUrl": "/config/examples.md",
-          "parentDigest": "ce4c2bbaeb990027454c30f68d414b9c46f783a182ef5305a584e3a468e10f2c",
-          "digest": "f28a0d9887c7cd01d22926d3ab8167279653260b1adf07300a457a0af4586a6a",
+          "parentDigest": "0dfea863f4eebe1f2498ba523304d6ee2bdaef362050e6ecdd1067d422872d28",
+          "digest": "86a0bddb3408e79caa469172ad553cfee4530ecee74fd108bc5874e01cf7cdcd",
           "markdownBytes": 4554,
           "markdownTokens": 1102,
           "markdownTokenEncoding": "cl100k_base"
@@ -12231,8 +12298,8 @@
           "depth": 2,
           "markdownUrl": "/config/examples.sections/related-reading.md",
           "parentMarkdownUrl": "/config/examples.md",
-          "parentDigest": "ce4c2bbaeb990027454c30f68d414b9c46f783a182ef5305a584e3a468e10f2c",
-          "digest": "9e7776ba6a167be6bde22e38d7fe721088fbc0f0931fb4d477c312aa85e78cb0",
+          "parentDigest": "0dfea863f4eebe1f2498ba523304d6ee2bdaef362050e6ecdd1067d422872d28",
+          "digest": "1376c405e665756b049e438da29292b66f8cc48e31a6ec0358b7d457429660c8",
           "markdownBytes": 2584,
           "markdownTokens": 619,
           "markdownTokenEncoding": "cl100k_base"
@@ -12241,7 +12308,7 @@
       "markdownBytes": 12026,
       "markdownTokens": 2887,
       "markdownTokenEncoding": "cl100k_base",
-      "digest": "ce4c2bbaeb990027454c30f68d414b9c46f783a182ef5305a584e3a468e10f2c"
+      "digest": "0dfea863f4eebe1f2498ba523304d6ee2bdaef362050e6ecdd1067d422872d28"
     },
     {
       "id": "guide.explore",
@@ -17228,8 +17295,8 @@
         "indexUrl": "/.well-known/shoalrun/navigation/docs-50f26fe22670.txt"
       },
       "indexable": true,
-      "updated": "2026-11-05",
-      "contentDigest": "273ea62fb6c8901652c68786e502a27b6161629dd716343cca7f83de69162e71",
+      "updated": "2026-12-04",
+      "contentDigest": "2f8ef1399116981128dd79a17b5dc494e20fa7f389960ee45399aeb7a463a868",
       "breadcrumbs": [
         {
           "label": "Docs",
@@ -17271,8 +17338,8 @@
           "depth": 2,
           "markdownUrl": "/author/related-reading.sections/declare-relationships.md",
           "parentMarkdownUrl": "/author/related-reading.md",
-          "parentDigest": "0bba5f2015a0539884d46b7ddf0021cc6cc7155af052d061d25546226cca7cd6",
-          "digest": "10a84c17e7dba9f61a312acbbec98da634193db1c8c6f6583b5e967729fc3056",
+          "parentDigest": "18bd14ae5e246bb868391b4361217ab251f5802024895d9b039aecc5339f8a02",
+          "digest": "d55bc4db1c061393e5b601bdcf1feb1c3a99b46ccf97faebb0de9a8631f70cc3",
           "markdownBytes": 4657,
           "markdownTokens": 894,
           "markdownTokenEncoding": "cl100k_base"
@@ -17283,8 +17350,8 @@
           "depth": 2,
           "markdownUrl": "/author/related-reading.sections/where-relationship-explanations-come-from.md",
           "parentMarkdownUrl": "/author/related-reading.md",
-          "parentDigest": "0bba5f2015a0539884d46b7ddf0021cc6cc7155af052d061d25546226cca7cd6",
-          "digest": "8ea247257eb1ceee8d3774189407a258541f1d347d213829d8ded8470c5ed87e",
+          "parentDigest": "18bd14ae5e246bb868391b4361217ab251f5802024895d9b039aecc5339f8a02",
+          "digest": "13b458e571dec4e58be0877cfc83778fa3a47e2218ad20d230b149494452eeb4",
           "markdownBytes": 2561,
           "markdownTokens": 546,
           "markdownTokenEncoding": "cl100k_base"
@@ -17295,10 +17362,10 @@
           "depth": 2,
           "markdownUrl": "/author/related-reading.sections/display-related-documents.md",
           "parentMarkdownUrl": "/author/related-reading.md",
-          "parentDigest": "0bba5f2015a0539884d46b7ddf0021cc6cc7155af052d061d25546226cca7cd6",
-          "digest": "dd351e0bd20286e546ef8c4ac4fbc33f58447d05fd1d3eb98c2ab671c74741be",
-          "markdownBytes": 2661,
-          "markdownTokens": 589,
+          "parentDigest": "18bd14ae5e246bb868391b4361217ab251f5802024895d9b039aecc5339f8a02",
+          "digest": "0e8050e82f8446f86a08e7f2a2ce8bfe2ceaad6ef919e83c24b11a3ac4aac9e3",
+          "markdownBytes": 3115,
+          "markdownTokens": 695,
           "markdownTokenEncoding": "cl100k_base"
         },
         {
@@ -17307,10 +17374,10 @@
           "depth": 2,
           "markdownUrl": "/author/related-reading.sections/html-markdown-and-agents.md",
           "parentMarkdownUrl": "/author/related-reading.md",
-          "parentDigest": "0bba5f2015a0539884d46b7ddf0021cc6cc7155af052d061d25546226cca7cd6",
-          "digest": "3f2770f35bc3f6cec7e10aad078025506125a99f5d8f5f004d4e1ce7ab80b98b",
-          "markdownBytes": 1692,
-          "markdownTokens": 376,
+          "parentDigest": "18bd14ae5e246bb868391b4361217ab251f5802024895d9b039aecc5339f8a02",
+          "digest": "3533505629a7cf5c729cfc0432e08d245ed4c0f21287a665dcc5ad86543f8f66",
+          "markdownBytes": 1869,
+          "markdownTokens": 410,
           "markdownTokenEncoding": "cl100k_base"
         },
         {
@@ -17319,10 +17386,10 @@
           "depth": 2,
           "markdownUrl": "/author/related-reading.sections/reading-paths-in-section-markdown.md",
           "parentMarkdownUrl": "/author/related-reading.md",
-          "parentDigest": "0bba5f2015a0539884d46b7ddf0021cc6cc7155af052d061d25546226cca7cd6",
-          "digest": "e0f819e6d2a1eded2083b2ec9c69cb0bdc0347ad013e1185bdcac06d097171ad",
-          "markdownBytes": 2552,
-          "markdownTokens": 540,
+          "parentDigest": "18bd14ae5e246bb868391b4361217ab251f5802024895d9b039aecc5339f8a02",
+          "digest": "606fc46a5171464cf3bb00884f7e18d37ceb2235957993b226c57a82476f0152",
+          "markdownBytes": 2545,
+          "markdownTokens": 539,
           "markdownTokenEncoding": "cl100k_base"
         },
         {
@@ -17331,8 +17398,8 @@
           "depth": 2,
           "markdownUrl": "/author/related-reading.sections/automatic-footers.md",
           "parentMarkdownUrl": "/author/related-reading.md",
-          "parentDigest": "0bba5f2015a0539884d46b7ddf0021cc6cc7155af052d061d25546226cca7cd6",
-          "digest": "e2a08656defbf0cee86ae98ebb030021c10cb4675d3360f622a7a5c95272e225",
+          "parentDigest": "18bd14ae5e246bb868391b4361217ab251f5802024895d9b039aecc5339f8a02",
+          "digest": "e86dfc8594e82e54c2d04cfb515b41e1a9fcfb66c99e4fbab325f8d9d6235487",
           "markdownBytes": 1946,
           "markdownTokens": 442,
           "markdownTokenEncoding": "cl100k_base"
@@ -17343,8 +17410,8 @@
           "depth": 2,
           "markdownUrl": "/author/related-reading.sections/inspect-output-and-changes.md",
           "parentMarkdownUrl": "/author/related-reading.md",
-          "parentDigest": "0bba5f2015a0539884d46b7ddf0021cc6cc7155af052d061d25546226cca7cd6",
-          "digest": "65c8845d554c44eda1797231d960b0db26dc58371be7e7439b9b4443a283c409",
+          "parentDigest": "18bd14ae5e246bb868391b4361217ab251f5802024895d9b039aecc5339f8a02",
+          "digest": "d6b9a6492660c3fb50406d205ce539901f947e1c855d90e021d056d65c5e49c5",
           "markdownBytes": 2364,
           "markdownTokens": 508,
           "markdownTokenEncoding": "cl100k_base"
@@ -17355,17 +17422,17 @@
           "depth": 2,
           "markdownUrl": "/author/related-reading.sections/related-reading.md",
           "parentMarkdownUrl": "/author/related-reading.md",
-          "parentDigest": "0bba5f2015a0539884d46b7ddf0021cc6cc7155af052d061d25546226cca7cd6",
-          "digest": "e7c0213da6eaae8339286e9ffaca0d86375be32af34db577c1cc36fc228971f5",
+          "parentDigest": "18bd14ae5e246bb868391b4361217ab251f5802024895d9b039aecc5339f8a02",
+          "digest": "efd79f8d3021ac38dfc83f3ed20a501a4a3a8ed98417259ecb88b6fad54fa3d9",
           "markdownBytes": 1634,
           "markdownTokens": 383,
           "markdownTokenEncoding": "cl100k_base"
         }
       ],
-      "markdownBytes": 11485,
-      "markdownTokens": 2190,
+      "markdownBytes": 12109,
+      "markdownTokens": 2329,
       "markdownTokenEncoding": "cl100k_base",
-      "digest": "0bba5f2015a0539884d46b7ddf0021cc6cc7155af052d061d25546226cca7cd6"
+      "digest": "18bd14ae5e246bb868391b4361217ab251f5802024895d9b039aecc5339f8a02"
     },
     {
       "id": "guide.release-notes",
@@ -18535,8 +18602,8 @@
         "indexUrl": "/.well-known/shoalrun/navigation/docs-50f26fe22670.txt"
       },
       "indexable": true,
-      "updated": "2026-12-02",
-      "contentDigest": "82ffe710981a1a9cb0aa2d5f21e8bd9cc70b272c7ed340589010e52669fd09bf",
+      "updated": "2026-12-04",
+      "contentDigest": "bd6e5f8b1a26562f78eda12007cff7a8da5628a7ad557efc79a298057824afd7",
       "breadcrumbs": [
         {
           "label": "Docs",
@@ -18578,8 +18645,8 @@
           "depth": 2,
           "markdownUrl": "/start.sections/prerequisites.md",
           "parentMarkdownUrl": "/start.md",
-          "parentDigest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1",
-          "digest": "25e119f43cd144aad4c410a31ba70d3f386962e3b9811fadab93c44ffb8d18cd",
+          "parentDigest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016",
+          "digest": "ab18947263929be17e1d34d0cc008fdf62b0459fbb6632bd540efa48c56f30a6",
           "markdownBytes": 1542,
           "markdownTokens": 389,
           "markdownTokenEncoding": "cl100k_base"
@@ -18590,8 +18657,8 @@
           "depth": 2,
           "markdownUrl": "/start.sections/start-your-own-project.md",
           "parentMarkdownUrl": "/start.md",
-          "parentDigest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1",
-          "digest": "29d46ff5bf186cb0cc15889ef07f1fc605bd969a062d6e2d7b0bf80e83b9b7bd",
+          "parentDigest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016",
+          "digest": "d2f9b6a0f9923f06eed72e277aff9665a8dca52f6c719d53b3b785b7f10443f2",
           "markdownBytes": 1982,
           "markdownTokens": 506,
           "markdownTokenEncoding": "cl100k_base"
@@ -18602,8 +18669,8 @@
           "depth": 2,
           "markdownUrl": "/start.sections/create-a-page.md",
           "parentMarkdownUrl": "/start.md",
-          "parentDigest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1",
-          "digest": "f1c8ebab3f6ec42a5a17f439771bbca45d566571f62c66eefeb002624b2f7987",
+          "parentDigest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016",
+          "digest": "f5ec212741be27a725840ecb339c25508afd230d6450ba55b4d47d77c2d3adb6",
           "markdownBytes": 4430,
           "markdownTokens": 1002,
           "markdownTokenEncoding": "cl100k_base"
@@ -18614,8 +18681,8 @@
           "depth": 2,
           "markdownUrl": "/start.sections/add-the-page-to-navigation.md",
           "parentMarkdownUrl": "/start.md",
-          "parentDigest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1",
-          "digest": "bec7f2716b77fc7d7a4809320b7228b9af97113730b3f1de3ee5bc9d2062bb12",
+          "parentDigest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016",
+          "digest": "bf2b60de2cbe78a4c9cd17195343cc6aaca4063c6723c2ca2633a2e5f787ea33",
           "markdownBytes": 1823,
           "markdownTokens": 458,
           "markdownTokenEncoding": "cl100k_base"
@@ -18626,8 +18693,8 @@
           "depth": 2,
           "markdownUrl": "/start.sections/build-and-check-both-outputs.md",
           "parentMarkdownUrl": "/start.md",
-          "parentDigest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1",
-          "digest": "4ef690382fbaf178583049c6062a8a22208f3d29f1afc3910aa0182237d8f7a7",
+          "parentDigest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016",
+          "digest": "a09ef2eee358bf62fdf33dace4478cb17fcdfdcb16b4a6c44436634b35959748",
           "markdownBytes": 2365,
           "markdownTokens": 599,
           "markdownTokenEncoding": "cl100k_base"
@@ -18638,8 +18705,8 @@
           "depth": 2,
           "markdownUrl": "/start.sections/make-it-yours.md",
           "parentMarkdownUrl": "/start.md",
-          "parentDigest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1",
-          "digest": "658424e2009a2621966d2634481b7a60f1b5973f708972404afa9baf39b9ebdd",
+          "parentDigest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016",
+          "digest": "3cd60969339ccf84bc67e92b7c09281edfdbc8fbb1a2c01c7da1369316272a4f",
           "markdownBytes": 1975,
           "markdownTokens": 500,
           "markdownTokenEncoding": "cl100k_base"
@@ -18650,8 +18717,8 @@
           "depth": 2,
           "markdownUrl": "/start.sections/migrating-from-github-packages.md",
           "parentMarkdownUrl": "/start.md",
-          "parentDigest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1",
-          "digest": "2b471bab467eb6f0d4b25bb9ff6c61575053c82c032b0bee1c2c49cf2045c0a5",
+          "parentDigest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016",
+          "digest": "36f2339d7a5f4c3036970b5bb354e212b7452b4f19305d0a473be0539c49c259",
           "markdownBytes": 1819,
           "markdownTokens": 454,
           "markdownTokenEncoding": "cl100k_base"
@@ -18662,8 +18729,8 @@
           "depth": 2,
           "markdownUrl": "/start.sections/build-this-site.md",
           "parentMarkdownUrl": "/start.md",
-          "parentDigest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1",
-          "digest": "3f9e6f39ae7c3b69fdf3d56a4e189b8d7a27cb10926e5fb85eae3d6388020de4",
+          "parentDigest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016",
+          "digest": "080b6e3d213dfa63b3598e105f415db30b4082c1c7a4c42c5ff9fd4e78e65795",
           "markdownBytes": 1517,
           "markdownTokens": 378,
           "markdownTokenEncoding": "cl100k_base"
@@ -18674,8 +18741,8 @@
           "depth": 2,
           "markdownUrl": "/start.sections/check-writing-style.md",
           "parentMarkdownUrl": "/start.md",
-          "parentDigest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1",
-          "digest": "740cec7d4cd8d6bdafb8febb41a1cc56c915c94b29f3671a814c85faa544244c",
+          "parentDigest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016",
+          "digest": "dff9f21e0ebc831ecb24094d032aa93c23c3ab5d8a846adee2431ea58c59a48e",
           "markdownBytes": 1427,
           "markdownTokens": 362,
           "markdownTokenEncoding": "cl100k_base"
@@ -18686,8 +18753,8 @@
           "depth": 2,
           "markdownUrl": "/start.sections/related-reading.md",
           "parentMarkdownUrl": "/start.md",
-          "parentDigest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1",
-          "digest": "07a5843d89901189de4bb5f87bf5157ed954d6f33689e850f18cd0607991bcd0",
+          "parentDigest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016",
+          "digest": "214df4aeb9bef5f6903d15af186a940761765dc112ec687a297467c4d9ddf913",
           "markdownBytes": 1948,
           "markdownTokens": 496,
           "markdownTokenEncoding": "cl100k_base"
@@ -18696,7 +18763,7 @@
       "markdownBytes": 9109,
       "markdownTokens": 2162,
       "markdownTokenEncoding": "cl100k_base",
-      "digest": "e5488f431605ade08a643c37c0e5da8e119803301ef7cde3de0c6c481cdce7b1"
+      "digest": "8a18e331bb4a9c7f31cfc1a6e907f8d51a408c9fa8fa5357879176c0b2d6c016"
     },
     {
       "id": "guide.status",
@@ -25657,6 +25724,19 @@
       "to": "guide.features",
       "type": "next-step",
       "reason": "See the full authoring, publishing, and agent feature overview.",
+      "order": 10,
+      "variant": {
+        "channel": "production",
+        "version": "current",
+        "language": "en"
+      }
+    },
+    {
+      "id": "related-reading-toc-component-reference",
+      "from": "change.related-reading-toc",
+      "to": "guide.component.related-reading",
+      "type": "reference",
+      "reason": "Look up the table of contents option and its HTML and Markdown behavior.",
       "order": 10,
       "variant": {
         "channel": "production",

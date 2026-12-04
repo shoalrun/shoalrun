@@ -17,7 +17,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Write documentation > Related reading
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-04.**
 
 Parent page: [Full Markdown page](/author/related-reading.md)
 
@@ -36,6 +36,8 @@ Place this under a level-two heading where related reading belongs:
 ```
 
 This renders nonempty groups in the order shown in the relationship-type table, with level-three headings. Within each group, links follow `order`, then relationship ID. Each list item uses the target's page title and the relationship reason. Card titles, descriptions, eyebrows, and icons don't change the default link list. Subject lifecycle status remains visible. Titles and URLs come from the target page; maintain only IDs, relationship purposes, and reasons in the central mapping.
+
+In CLI `1.4.1` or newer, to keep the generated group headings out of the page table of contents, use `<RelatedReading toc="ignore" />`. Both list and card layouts support it. The visible headings, anchors, and Markdown stay available; your authored `## Related reading` heading remains in the outline. The default is `toc="include"`. See [table of contents controls](https://www.shoalrun.com/author/components/related-reading.md) for the full behavior.
 
 To show one kind of relationship under your own heading:
 

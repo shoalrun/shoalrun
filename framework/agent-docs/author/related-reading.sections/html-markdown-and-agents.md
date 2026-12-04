@@ -17,7 +17,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Write documentation > Related reading
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-04.**
 
 Parent page: [Full Markdown page](/author/related-reading.md)
 
@@ -26,3 +26,5 @@ A relationship is an authored connection between two pages, with a reason to fol
 ## HTML, Markdown, and agents
 
 HTML and Markdown present the declared relationships with their authored reasons and links to available pages. Card layout adds previews; an agent still receives links and explanations without operating a browser control. Markdown destinations point to the corresponding Markdown pages. Section extracts carry eligible prerequisite and next-step links as described below. These links let an agent recover the reading path from part of a page.
+
+`toc="ignore"` omits only the generated group entries from the HTML page outline. It preserves headings and links in Markdown, including the reading paths available to agents.

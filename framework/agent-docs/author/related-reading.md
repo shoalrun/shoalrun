@@ -17,7 +17,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Write documentation > Related reading
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-04.**
 
 A relationship is an authored connection between two pages, with a reason to follow the link. Use related reading for prerequisites, next steps, references, and distinctions that help readers choose where to go. The links use stable document IDs and remain in the current publication. For curated cards and filtered collections, see [cards and collections](https://www.shoalrun.com/author/components/cards.md).
 
@@ -89,6 +89,8 @@ Place this under a level-two heading where related reading belongs:
 
 This renders nonempty groups in the order shown in the relationship-type table, with level-three headings. Within each group, links follow `order`, then relationship ID. Each list item uses the target's page title and the relationship reason. Card titles, descriptions, eyebrows, and icons don't change the default link list. Subject lifecycle status remains visible. Titles and URLs come from the target page; maintain only IDs, relationship purposes, and reasons in the central mapping.
 
+In CLI `1.4.1` or newer, to keep the generated group headings out of the page table of contents, use `<RelatedReading toc="ignore" />`. Both list and card layouts support it. The visible headings, anchors, and Markdown stay available; your authored `## Related reading` heading remains in the outline. The default is `toc="include"`. See [table of contents controls](https://www.shoalrun.com/author/components/related-reading.md) for the full behavior.
+
 To show one kind of relationship under your own heading:
 
 ```mdx
@@ -109,9 +111,11 @@ The [RelatedReading component page](https://www.shoalrun.com/author/components/r
 
 HTML and Markdown present the declared relationships with their authored reasons and links to available pages. Card layout adds previews; an agent still receives links and explanations without operating a browser control. Markdown destinations point to the corresponding Markdown pages. Section extracts carry eligible prerequisite and next-step links as described below. These links let an agent recover the reading path from part of a page.
 
+`toc="ignore"` omits only the generated group entries from the HTML page outline. It preserves headings and links in Markdown, including the reading paths available to agents.
+
 ## Reading paths in section Markdown
 
-A section resource carries the prerequisites and next steps shown in a top-level `<RelatedReading />` view for that page, even when the view appears under a different heading. The added **Page reading path** block names its page-wide scope and retains target titles, reasons, status labels, and Markdown links. Prerequisites come before next steps; each group keeps its configured order. These are authored suggestions, not an inferred linear sequence or proof that prerequisites have been satisfied.
+A section resource carries the prerequisites and next steps shown in a top-level `<RelatedReading />` view for that page. The view can appear under a different heading. The added **Page reading path** block names its page-wide scope and retains target titles, reasons, status labels, and Markdown links. Prerequisites come before next steps; each group keeps its configured order. These are authored suggestions, not an inferred linear sequence or proof that prerequisites have been satisfied.
 
 Links already present in the section or repeated page introduction aren't copied again. Both list and card views supply the same concise reading-path links. The compiler doesn't carry other relationship types, views for another `relatedTo` page, or views nested inside tabs, reader sections, or other components into unrelated sections. Nested views remain with their original content and labels. Relationships declared only in config don't appear automatically: display them with `RelatedReading` where readers need them.
 

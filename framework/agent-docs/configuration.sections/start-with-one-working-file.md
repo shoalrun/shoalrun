@@ -17,7 +17,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Configure and customize > Configure your project
 
-**Updated: 2026-12-02.**
+**Updated: 2026-12-04.**
 
 Parent page: [Full Markdown page](/configuration.md)
 
@@ -40,7 +40,7 @@ CONFIG_DEMO="$(mktemp -d)"
 mkdir "$CONFIG_DEMO/site"
 cd "$CONFIG_DEMO/site"
 npm init -y
-npm install --save-exact @shoalrun/cli@1.4.0
+npm install --save-exact @shoalrun/cli@1.4.1
 npx --no-install shoalrun init . --starter minimal
 ```
 

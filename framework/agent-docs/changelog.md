@@ -16,11 +16,19 @@ Navigation section: [Project](https://www.shoalrun.com/.well-known/shoalrun/navi
 
 Breadcrumbs: [Project](https://www.shoalrun.com/status.md) > Changelog > All changes
 
-**Updated: 2026-12-02.**
+**Updated: 2026-12-04.**
 
 Updates to Shoalrun and its documentation. Entries appear newest first and identify the affected versions and any upgrade steps. Earlier entries retain their private-prototype release context.
 
 ## Latest changes
+
+- 2026-12-04
+
+  Version 1.4.1
+
+  [Control related-reading TOC entries](https://www.shoalrun.com/changelog/related-reading-toc.md)
+
+  Keep related-reading group headings out of the page table of contents.
 
 - 2026-12-02
 
