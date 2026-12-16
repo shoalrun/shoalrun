@@ -869,7 +869,9 @@ test('complex endpoint HTML and Markdown share content; IDs survive file and slu
   assert.ok((await readFile(path.join(output, 'v1/guides/create-payment.md'), 'utf8')).includes('/v1/reference/create-payment.md'));
   const snippetMarkdown = await readFile(path.join(output, 'v1/guides/create-payment.md'), 'utf8');
   const snippetHtml = await readFile(path.join(output, 'v1/guides/create-payment/index.html'), 'utf8');
-  for (const value of ['For Payments requests, choose a unique Idempotency-Key', 'Retry safely:', 'Reuse the same request key']) {
+  assert.match(snippetMarkdown, /\*\*Retry safely\*\*/);
+  assert.match(snippetHtml, /<strong>Retry safely<\/strong>/);
+  for (const value of ['For Payments requests, choose a unique Idempotency-Key', 'Reuse the same request key']) {
     assert.ok(snippetMarkdown.includes(value));
     assert.ok(snippetHtml.includes(value));
   }
