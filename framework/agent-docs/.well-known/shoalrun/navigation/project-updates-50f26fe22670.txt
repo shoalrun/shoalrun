@@ -42,13 +42,15 @@ Full-page token counts use cl100k_base. Navigation section ID: project-updates. 
 
 - [Control related-reading TOC entries](https://www.shoalrun.com/changelog/related-reading-toc.md) — ID: change.related-reading-toc. changelog-entry; 379 tokens. Keep related-reading group headings out of the page table of contents.
 
+- [Table column widths and callout titles](https://www.shoalrun.com/changelog/table-widths.md) — ID: change.table-widths. changelog-entry; 396 tokens. Size individual columns and choose the punctuation in callout titles.
+
 - [Authoring snapshot previews and review reports](https://www.shoalrun.com/changelog/authoring-preview.md) — ID: change.authoring-preview. changelog-entry; 554 tokens. Snapshot previews with coverage and freshness reports.
 
 - [Agent authoring, search, and documentation answers](https://www.shoalrun.com/changelog/authoring-search.md) — ID: change.authoring-search. changelog-entry; 468 tokens. Reviewed agent drafts, search improvements, and answer context.
 
 - [Working-tree authoring tools](https://www.shoalrun.com/changelog/authoring-tools.md) — ID: change.authoring-tools. changelog-entry; 384 tokens. Project discovery and captured working-tree validation.
 
-- [Changelog](https://www.shoalrun.com/changelog.md) — ID: reference.changelog. reference; 1920 tokens. Compiler, CLI, and reader changes.
+- [Changelog](https://www.shoalrun.com/changelog.md) — ID: reference.changelog. reference; 1976 tokens. Compiler, CLI, and reader changes.
 
 - [MCP hosting, analytics, and component improvements](https://www.shoalrun.com/changelog/2026-10-17-mcp-hosting.md) — ID: change.mcp-hosting. changelog-entry; 1147 tokens. MCP hosting, analytics, and shared component content.
 

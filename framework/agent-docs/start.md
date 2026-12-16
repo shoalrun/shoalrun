@@ -16,11 +16,11 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Get started > Getting started
 
-**Updated: 2026-12-04.**
+**Updated: 2026-12-16.**
 
 This quickstart takes you from installing Shoalrun to your own working documentation site. You'll scaffold a page from a template, complete its draft, put it in the sidebar, and read its HTML and Markdown output.
 
-> **Upgrades:** Pin an exact version and review release notes before upgrading. Rebuild and check HTML, Markdown, and any application content consumers before deploying.
+> **Upgrades** Pin an exact version and review release notes before upgrading. Rebuild and check HTML, Markdown, and any application content consumers before deploying.
 
 ## Prerequisites
 
@@ -36,7 +36,7 @@ Install an exact release and initialize the minimal starter:
 mkdir my-docs
 cd my-docs
 npm init -y
-npm install --save-exact @shoalrun/cli@1.4.1
+npm install --save-exact @shoalrun/cli@1.5.0
 npx --no-install shoalrun init .
 ```
 

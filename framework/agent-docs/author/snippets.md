@@ -16,7 +16,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Write documentation > Reusable snippets
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-16.**
 
 A snippet is a shared Markdown or MDX fragment that the build expands into each page that includes it. Use one when the wording must stay in sync across pages. A [template](https://www.shoalrun.com/author/templates.md) creates a draft once; editing a template doesn't change existing pages.
 
@@ -76,7 +76,7 @@ The real snippet also includes a nested retry note. It inherits `product` from t
 
 This page uses that snippet below, so the published HTML and Markdown exercise the same expansion.
 
-> **Check the result:** Run npm test after editing. Confirm the HTML page and Markdown twin contain the same resolved snippet text.
+> **Check the result** Run npm test after editing. Confirm the HTML page and Markdown twin contain the same resolved snippet text.
 
 Values can be strings, numbers, or booleans. A variable can also list allowed values with `enum`, such as `tier: { type: string, enum: [free, pro] }`; its `default` must be one of them.
 

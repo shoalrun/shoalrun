@@ -18,7 +18,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Search, chat, and agent access > Documentation chat (experimental) > Answer cards
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-16.**
 
 **Status: Experimental.**
 
@@ -26,7 +26,7 @@ An answer card stores a reviewed answer to a recurring question. Generate cards 
 
 A confirmed card avoids generating a new answer. Matching still calls the embedding provider and relevance scorer.
 
-> **Note:** An answer card isn't a page card. Page cards preview another page; see [Cards and collections](https://www.shoalrun.com/author/components/cards.md). Answer cards are stored answers.
+> **Note** An answer card isn't a page card. Page cards preview another page; see [Cards and collections](https://www.shoalrun.com/author/components/cards.md). Answer cards are stored answers.
 
 ## What you need
 

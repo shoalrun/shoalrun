@@ -16,7 +16,7 @@ Navigation section: [Reference](https://www.shoalrun.com/.well-known/shoalrun/na
 
 Breadcrumbs: [Reference](https://www.shoalrun.com/cli.md) > Components > Callouts
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-16.**
 
 `<Callout>` highlights a short message in the reading flow. Use a type that matches the message's purpose. The type sets the HTML color and decorative icon, while a visible label carries the meaning in both HTML and Markdown.
 
@@ -38,15 +38,15 @@ Choose a callout type that matches the information readers need to notice.
 <Callout type="warning">Use a fresh idempotency key for a new payment.</Callout>
 ```
 
-> **Note:** The example API is fictional.
+> **Note** The example API is fictional.
 
-> **Tip:** Keep a copy of the response ID for later checks.
+> **Tip** Keep a copy of the response ID for later checks.
 
-> **Important:** Check the selected API version before copying a request.
+> **Important** Check the selected API version before copying a request.
 
-> **Warning:** A changed idempotency key can create a second payment.
+> **Warning** A changed idempotency key can create a second payment.
 
-> **Caution:** Review the target environment before deleting data.
+> **Caution** Review the target environment before deleting data.
 
 ## Attributes
 
@@ -59,13 +59,17 @@ Use these attributes to set the callout type and its visible title.
 | `type`    | No       | A built-in or registered type. Omitted with no label defaults to `note`. |
 | `label`   | No       | Nonempty literal text that replaces the visible type name.               |
 
-Set both when the message needs a more specific label:
+Since 1.5.0
+
+Shoalrun no longer adds a colon after the title in HTML or Markdown. To keep one, include it in the label, as in `<Callout type="tip" label="Tip:">`, or in the registered type's label.
+
+Set both attributes when the message needs a more specific label:
 
 ```mdx
 <Callout type="warning" label="Before retrying">Reuse the original idempotency key.</Callout>
 ```
 
-> **Before retrying:** Reuse the original idempotency key.
+> **Before retrying** Reuse the original idempotency key.
 
 A `label` without a `type` retains the neutral style used by earlier pages. Its label remains visible in Markdown:
 
@@ -73,11 +77,11 @@ A `label` without a `type` retains the neutral style used by earlier pages. Its 
 <Callout label="Before you begin">Use a draft page while checking examples.</Callout>
 ```
 
-> **Before you begin:** Use a draft page while checking examples.
+> **Before you begin** Use a draft page while checking examples.
 
 A bare `<Callout>` uses the `note` label and style. Unknown types, unsupported attributes, and empty labels fail the build.
 
-> **Note:** This uses the default note style and label.
+> **Note** This uses the default note style and label.
 
 ## Register a type
 
@@ -110,7 +114,7 @@ Use the registered name in MDX:
 <Callout type="experiment">Try this flow in a test environment first.</Callout>
 ```
 
-> **Experiment:** Try this flow in a test environment first.
+> **Experiment** Try this flow in a test environment first.
 
 Each custom tone needs `line` (left rule), `background`, and `text` (label and icon), all as hex colors. Multiple types can share a tone.
 

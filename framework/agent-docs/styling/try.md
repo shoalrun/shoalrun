@@ -17,7 +17,7 @@ Navigation section: [Examples](https://www.shoalrun.com/.well-known/shoalrun/nav
 
 Breadcrumbs: [Examples](https://www.shoalrun.com/config/examples.md) > Visual examples > Try a theme
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-16.**
 
 Pick a shape, a palette, and a mode. This page restyles itself as you choose. Scroll down to see how each option styles the sample content, then copy the config into `docs.config.yaml`.
 
@@ -52,7 +52,7 @@ The preview lasts until you leave the page or press **Reset**. It doesn't change
 
 A guide page mixes prose, [links](https://www.shoalrun.com/styling/themes.md), `inline code`, and components. Each preset styles them in its own way.
 
-> **Tip:** Try the `vice` shape in dark mode.
+> **Tip** Try the `vice` shape in dark mode.
 
 ### A table
 

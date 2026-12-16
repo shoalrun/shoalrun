@@ -16,11 +16,19 @@ Navigation section: [Project](https://www.shoalrun.com/.well-known/shoalrun/navi
 
 Breadcrumbs: [Project](https://www.shoalrun.com/status.md) > Changelog > All changes
 
-**Updated: 2026-12-04.**
+**Updated: 2026-12-16.**
 
 Updates to Shoalrun and its documentation. Entries appear newest first and identify the affected versions and any upgrade steps. Earlier entries retain their private-prototype release context.
 
 ## Latest changes
+
+- 2026-12-16
+
+  Version 1.5.0
+
+  [Table column widths and callout titles](https://www.shoalrun.com/changelog/table-widths.md)
+
+  Size individual columns and choose the punctuation in callout titles.
 
 - 2026-12-04
 

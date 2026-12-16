@@ -17,7 +17,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Configure and customize > Custom components > Data-driven React components
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-16.**
 
 Parent page: [Full Markdown page](/author/components/custom/react.md)
 
@@ -47,7 +47,7 @@ The plugin validates the JSON policy and generates a settings table, formulas, a
 
 **Request retry policy**
 
-> **Before you retry:** Retry only idempotent operations, or requests protected by an idempotency key. Honor a server's Retry-After header; it can require a longer wait than this policy.
+> **Before you retry** Retry only idempotent operations, or requests protected by an idempotency key. Honor a server's Retry-After header; it can require a longer wait than this policy.
 
 Configured policy. Attempts include the first request; only subsequent attempts wait. These are fictional example settings, not a Shoalrun service limit.
 

@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "siteBuild": {
     "schemaVersion": 1,
-    "configDigest": "04630435f0142f249e6a95280e38aaad192e525406023f09aa802f486d07d8d7",
-    "buildId": "142a782e2d174e6a9036908ad139e5bacaff9b50fc5b6ff42de57bd9b1a6cf9b"
+    "configDigest": "ca456cc38346161b71d817a7b7c669db733640c331e51df16d947e9ffe93a6cd",
+    "buildId": "0c213fd73c2b6d44f2d2f8f626c3f6f63cc55f29b9d760e023e8c0e8ee86c73f"
   },
-  "packageIntegrity": "sha512-ab1LMYUgFuBbZrbaoaMNz07HYSx1AcKoFNxAFrEmeE7iuXqwqyLcLp0NnxRglpQm+9TUSp0Vny3UdLNVI5yo6w==",
+  "packageIntegrity": "sha512-2Z/auUP9MtYZQ5iZxSNrAXlrHtIWwfpr8cThcUiyDF/T8+ROAHZER3EExFbS41NSdgg98DXHubpwjIl1iQuULQ==",
   "compilerPackage": {
     "kind": "reviewed-local-artifact",
     "name": "@shoalrun/cli",
-    "version": "1.4.1",
-    "integrity": "sha512-ab1LMYUgFuBbZrbaoaMNz07HYSx1AcKoFNxAFrEmeE7iuXqwqyLcLp0NnxRglpQm+9TUSp0Vny3UdLNVI5yo6w=="
+    "version": "1.5.0",
+    "integrity": "sha512-2Z/auUP9MtYZQ5iZxSNrAXlrHtIWwfpr8cThcUiyDF/T8+ROAHZER3EExFbS41NSdgg98DXHubpwjIl1iQuULQ=="
   },
-  "manifestDigest": "5c80809a4e85e8c79d6d9903116f2fc94a16eb65ec5d2ce81a2969f17bef519e"
+  "manifestDigest": "ee06400f7de079a0d5b49878352172af3d8938b82cbd7f1888773be36e6e731e"
 }
