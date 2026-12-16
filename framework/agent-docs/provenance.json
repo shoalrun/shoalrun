@@ -5,12 +5,12 @@
     "configDigest": "ca456cc38346161b71d817a7b7c669db733640c331e51df16d947e9ffe93a6cd",
     "buildId": "0c213fd73c2b6d44f2d2f8f626c3f6f63cc55f29b9d760e023e8c0e8ee86c73f"
   },
-  "packageIntegrity": "sha512-xedDPpwEc2fkIWxH0wA9t9zLhZanvrWZG/xYwFNhgeNEKZaEgrY4bPXg+Z82vW19br7p1mkZmIaOWLGgBXp5SQ==",
+  "packageIntegrity": "sha512-kUCAStEfhidGLQqOrS8STfRWT/KXMKMXo/4aZ+DYix0MIFTGNyInR0DqVEVPsH8besE8sSGA32t7OWgH8R4fqg==",
   "compilerPackage": {
     "kind": "reviewed-local-artifact",
     "name": "@shoalrun/cli",
     "version": "1.5.0",
-    "integrity": "sha512-xedDPpwEc2fkIWxH0wA9t9zLhZanvrWZG/xYwFNhgeNEKZaEgrY4bPXg+Z82vW19br7p1mkZmIaOWLGgBXp5SQ=="
+    "integrity": "sha512-kUCAStEfhidGLQqOrS8STfRWT/KXMKMXo/4aZ+DYix0MIFTGNyInR0DqVEVPsH8besE8sSGA32t7OWgH8R4fqg=="
   },
   "manifestDigest": "ee06400f7de079a0d5b49878352172af3d8938b82cbd7f1888773be36e6e731e"
 }
