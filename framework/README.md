@@ -62,6 +62,22 @@ The [features overview](https://www.shoalrun.com/features) describes the complet
 
 Local builds and keyword search need no provider credentials. Semantic retrieval and generated answers use separately configured services; credentials stay server-side. Reader filters are browsing controls, not authorization. Customer profiles select output during compilation; private-edition hosting remains your responsibility.
 
+## Set table column widths
+
+Wrap a Markdown table in `<Table>` and give `widths` one value per column, from left to right. In this example, the description takes the space left after the name and count columns.
+
+```mdx
+<Table widths="25% auto 8rem" sort>
+
+| Name | Description | Count |
+| --- | --- | ---: |
+| Drafts | Pages awaiting review | 12 |
+
+</Table>
+```
+
+Separate widths with spaces or commas. Use `auto`, a positive percentage up to 100%, or a positive length in `px`, `em`, `rem`, or `ch`. Multiple `auto` columns share the remaining space. Omit `widths` for content-based sizing. Widths work with `filter`, `sticky`, and `sort` on the website. Markdown keeps the plain table.
+
 ## Select pages and sections for a build
 
 Declare choices under `readerFilters.facets` and set `site.contentFilter`, for example `{ audience: [customer] }`. Mark shared pages with `audiences: [customer, internal]`, then wrap additional internal instructions in `<ForFacet audience="internal">` blocks. The customer build omits those blocks from HTML, Markdown, search, discovery, and expanded resources. An unfiltered build includes them.

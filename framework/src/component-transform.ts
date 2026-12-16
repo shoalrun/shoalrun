@@ -299,10 +299,29 @@ export function transformMdx(tree: unknown, current: Document, registry: Map<str
       if (node.name === 'Folder' || node.name === 'File') throw new Error(`${sourceFile}: <${node.name}> must be inside <FileTree>`);
       if (node.name === 'Table') {
         const attributes = node.attributes ?? [];
-        if (node.type !== 'mdxJsxFlowElement' || attributes.some((item) => item.type !== 'mdxJsxAttribute' || !['filter', 'sticky', 'sort'].includes(item.name) || item.value !== null) || new Set(attributes.map((item) => item.name)).size !== attributes.length) throw new Error(`${sourceFile}: <Table> only accepts bare filter, sticky, and sort attributes`);
+        const names = new Set(attributes.map(item => item.name));
+        const invalid = attributes.some(item => item.type !== 'mdxJsxAttribute' || (item.name === 'widths'
+          ? typeof item.value !== 'string'
+          : !['filter', 'sticky', 'sort'].includes(item.name) || item.value !== null));
+        if (node.type !== 'mdxJsxFlowElement' || invalid || names.size !== attributes.length) throw new Error(`${sourceFile}: <Table> only accepts bare filter, sticky, and sort attributes and a quoted widths list, each once`);
         const children = childrenOf(node.children ?? [], scope, stack, sourceFile);
         if (children.length !== 1 || children[0].type !== 'table') throw new Error(`${sourceFile}: <Table> needs exactly one Markdown table`);
-        return { type: 'docTable', sort: attributes.some((item) => item.name === 'sort'), filter: attributes.some((item) => item.name === 'filter'), sticky: attributes.some((item) => item.name === 'sticky'), children };
+        if (names.has('widths')) {
+          const headers = children[0].children![0].children!;
+          const widths = attr(node, 'widths').split(',').flatMap(part => part.trim().split(/\s+/));
+          if (widths.length !== headers.length) throw new Error(`${sourceFile}: <Table> widths needs one value per column (expected ${headers.length}, got ${widths.length})`);
+          children[0].data = { hProperties: { style: 'table-layout:fixed' } };
+          widths.forEach((width, index) => {
+            if (width === 'auto') return;
+            const match = /^(\d+(?:\.\d+)?|\.\d+)(%|px|em|rem|ch)$/.exec(width);
+            const value = Number(match?.[1]);
+            if (!Number.isFinite(value) || value <= 0 || (width.endsWith('%') && value > 100)) {
+              throw new Error(`${sourceFile}: <Table> widths column ${index + 1} needs auto, a percentage above 0 and up to 100%, or a positive px, em, rem, or ch length`);
+            }
+            headers[index].data = { hProperties: { style: `width:${width}` } };
+          });
+        }
+        return { type: 'docTable', sort: names.has('sort'), filter: names.has('filter'), sticky: names.has('sticky'), children };
       }
       if (node.name === 'CollapsibleGroup') {
         if (node.type !== 'mdxJsxFlowElement' || node.attributes?.length || !node.children?.length || node.children.some(child => child.type !== 'mdxJsxFlowElement' || child.name !== 'Collapsible')) throw new Error(`${sourceFile}: <CollapsibleGroup> needs direct <Collapsible> children and no attributes`);
@@ -545,7 +564,7 @@ export function transformMdx(tree: unknown, current: Document, registry: Map<str
           const blockIndex = children.findIndex((child) => !inlineTypes.has(child.type));
           first = paragraph(...children.splice(0, blockIndex < 0 ? children.length : blockIndex));
         }
-        first.children = [...(definition?.icon ? [calloutIcon(definition.icon)] : []), { type: 'strong', children: [text(`${label}:`)] }, text(' '), ...(first.children ?? [])];
+        first.children = [...(definition?.icon ? [calloutIcon(definition.icon)] : []), { type: 'strong', children: [text(label)] }, text(' '), ...(first.children ?? [])];
         const colors = definition?.colors;
         return { type: 'blockquote', data: { hProperties: { className: ['callout', `callout-${definition?.tone ?? 'neutral'}`], ...(type ? { 'data-callout-type': type } : {}), ...(colors ? { style: `--callout-line:${colors.line};--callout-bg:${colors.background};--callout-text:${colors.text}${colors.dark ? `;--callout-dark-line:${colors.dark.line};--callout-dark-bg:${colors.dark.background};--callout-dark-text:${colors.dark.text}` : ''}` } : {}), ...(colors?.dark ? { 'data-callout-dark': '' } : {}) } }, children: [first, ...children] };
       }

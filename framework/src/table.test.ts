@@ -36,7 +36,7 @@ access: { policy: public }
 ---
 `;
   await writeFile(page, `${frontmatter}
-<Table sort filter sticky>
+<Table sort filter sticky widths="30% auto">
 
 | Name | Value |
 | --- | --- |
@@ -55,10 +55,11 @@ access: { policy: public }
   assert.match(html, /class="doc-table-scroll doc-table-sticky" tabindex="0"/);
   assert.match(html, /<input type="search"/);
   assert.match(html, /src="\/assets\/table-filter\.js"/);
+  assert.match(html, /<th style="width:30%">Name<\/th>\s*<th>Value<\/th>/);
   assert.match(html, /<td>Alpha<\/td>/);
   assert.match(markdown, /\| Alpha\s+\| 10\s+\|/);
   assert.match(markdown, /\| Beta\s+\| -2\s+\|/);
-  assert.doesNotMatch(markdown, /<Table|Filter rows|Showing \d/);
+  assert.doesNotMatch(markdown, /<Table|30%|Filter rows|Showing \d/);
 
   const server = await createSiteServer(output);
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -70,6 +71,9 @@ access: { policy: public }
   const errors: string[] = [];
   browserPage.on('pageerror', error => errors.push(String(error)));
   await browserPage.goto(origin, { waitUntil: 'networkidle0' });
+  const firstColumnShare = () => browserPage.$eval('.doc-table table', table =>
+    table.rows[0].cells[0].getBoundingClientRect().width / table.getBoundingClientRect().width);
+  assert.ok(Math.abs(await firstColumnShare() - 0.3) < 0.01);
   const order = () => browserPage.$$eval('.doc-table tbody tr', rows => rows.map(row => row.cells[0].textContent));
   const valueButton = '.doc-table th:nth-child(2) button';
   await browserPage.focus(valueButton);
@@ -107,6 +111,7 @@ access: { policy: public }
   await browserPage.setJavaScriptEnabled(false);
   await browserPage.reload({ waitUntil: 'networkidle0' });
   assert.equal(await browserPage.$('.doc-table-sort'), null);
+  assert.ok(Math.abs(await firstColumnShare() - 0.3) < 0.01);
   assert.deepEqual(await order(), ['Alpha', 'Beta', 'Gamma', 'Delta', 'Empty']);
 
   await writeFile(page, `${frontmatter}
@@ -122,12 +127,33 @@ access: { policy: public }
   await compile(config, output);
   const sortOnly = await readFile(path.join(output, 'index.html'), 'utf8');
   assert.match(sortOnly, /data-table-sort/);
+  assert.doesNotMatch(sortOnly, /<table style=/);
   assert.doesNotMatch(sortOnly, /data-table-filter/);
   assert.match(sortOnly, /src="\/assets\/table-filter\.js"/);
   await browserPage.setJavaScriptEnabled(true);
   await browserPage.reload({ waitUntil: 'networkidle0' });
   await browserPage.click(valueButton);
   assert.deepEqual(await order(), ['Alpha', 'Beta']);
+
+  const withWidths = (widths: string) => writeFile(page, `${frontmatter}
+<Table widths="${widths}">
+
+| Key | Description | Count |
+| --- | --- | ---: |
+| A | First | 1 |
+
+</Table>
+`);
+  await withWidths('8rem, auto, 60px');
+  await compile(config, output);
+  const sized = await readFile(path.join(output, 'index.html'), 'utf8');
+  assert.match(sized, /<th style="width:8rem">Key<\/th>\s*<th>Description<\/th>\s*<th align="right" style="width:60px">Count/);
+  await withWidths('auto 20%');
+  await assert.rejects(compile(config, output), /expected 3, got 2/);
+  for (const invalid of ['0px', '-1rem', '101%', '10px;color:red']) {
+    await withWidths(`auto ${invalid} auto`);
+    await assert.rejects(compile(config, output), /widths column 2/);
+  }
 
   await writeFile(page, `${frontmatter}
 <Table sort="true">

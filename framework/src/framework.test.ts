@@ -1721,7 +1721,7 @@ access: { policy: public }
 - Read the [guide](https://example.test/guide).
 - Run the check.
 
-<Callout label="Tip">Keep the response.</Callout>
+<Callout label="Tip:">Keep the response.</Callout>
 
 \`\`\`sh
 npm test
@@ -1765,9 +1765,11 @@ npm test
   assert.match(markdown, /### First/);
   assert.match(markdown, /### Second/);
   assert.match(html, /class="callout callout-important"/);
-  assert.match(html, /<strong>Important:<\/strong>/);
+  assert.match(html, /<strong>Tip:<\/strong> Keep the response/);
+  assert.match(markdown, /\*\*Note\*\* First panel/);
+  assert.match(html, /<strong>Important<\/strong>/);
   assert.match(html, /<ul>[\s\S]*Keep the first result/);
-  assert.match(markdown, /> \*\*Important:\*\*[\s\S]*> - Keep the first result/);
+  assert.match(markdown, /> \*\*Important\*\*[\s\S]*> - Keep the first result/);
 });
 
 test('config includes, preset overrides, concat, removal, origin and cycle', async () => {

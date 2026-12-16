@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 — 2026-12-16
+
+- Callout titles now preserve the supplied punctuation in HTML and Markdown.
+  Use `<Callout type="tip" label="Tip:">` to keep a trailing colon.
+- Set individual table column widths with `<Table widths="25% auto 8rem">`.
+
 ## 1.4.1 — 2026-12-04
 
 - Suppress generated related-reading group headings in the page table of
