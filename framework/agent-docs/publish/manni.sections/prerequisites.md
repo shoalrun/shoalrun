@@ -16,7 +16,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Publish and maintain > Use Manni with Shoalrun
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-18.**
 
 Parent page: [Full Markdown page](/publish/manni.md)
 

@@ -16,11 +16,19 @@ Navigation section: [Project](https://www.shoalrun.com/.well-known/shoalrun/navi
 
 Breadcrumbs: [Project](https://www.shoalrun.com/status.md) > Changelog > All changes
 
-**Updated: 2026-12-16.**
+**Updated: 2026-12-18.**
 
 Updates to Shoalrun and its documentation. Entries appear newest first and identify the affected versions and any upgrade steps. Earlier entries retain their private-prototype release context.
 
 ## Latest changes
+
+- 2026-12-18
+
+  Version 1.5.1
+
+  [Documentation checks and dependency verification](https://www.shoalrun.com/changelog/maintenance-checks.md)
+
+  Run the quickstart check with Node.js and review external test dependencies.
 
 - 2026-12-16
 

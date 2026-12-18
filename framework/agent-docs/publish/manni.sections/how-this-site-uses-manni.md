@@ -16,7 +16,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Publish and maintain > Use Manni with Shoalrun
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-18.**
 
 Parent page: [Full Markdown page](/publish/manni.md)
 
@@ -43,7 +43,7 @@ Here are some ways we use Manni to check the docs you're reading. You can adopt 
 
 **Keep instructions complete.** On this page and the [content export guide](https://www.shoalrun.com/publish/content-export.md), we require prerequisites, named steps with instructions, and a final result check. The [getting-started tutorial](https://www.shoalrun.com/start.md) must cover setup, creating a page, navigation, and checking both outputs. Two common problems in [troubleshooting](https://www.shoalrun.com/publish/troubleshooting.md) must explain their cause and what to do. Removing one of those required sections makes the check fail.
 
-**Try the quickstart commands.** A procedure test creates a disposable project and follows the quickstart's initialization, scaffolding, and build instructions. It uses the completed page and navigation examples from the guide, then checks the promised HTML, Markdown, and links. Manni runs this test through [Doc Detective](https://doc-detective.com/). Registry login, package downloading, and the long-running preview server remain manual steps.
+**Try the quickstart commands.** A procedure test creates a disposable project and follows the quickstart's initialization, scaffolding, and build instructions. It uses the completed page and navigation examples from the guide, then checks the promised HTML, Markdown, and links. A Node.js script runs this check independently of Manni. Registry login, package downloading, and the long-running preview server remain manual steps.
 
 **Check every published HTML page.** Manni opens each page in a browser and checks for problems such as unnamed buttons, missing image descriptions, and insufficient contrast. We use the build's page list, so pages outside navigation are checked too. This scan covers browser pages; Markdown and API downloads are separate resources.
 
@@ -63,7 +63,7 @@ npm run docs:procedures
 
 The glossary script reads four definitions from the existing glossary and gives them to Manni. Pages identify their glossary references with `concepts` in their YAML headers. The structure check uses a Manni template that understands Shoalrun's `Steps` and `Step` components.
 
-The procedure check uses the project's installed CLI and pinned Doc Detective dependency. It extracts selected commands and completed examples from the quickstart, runs them in a temporary directory, and removes the directory afterward. Doc Detective's automatic updates and telemetry are disabled for this check.
+The procedure check calls the project's installed Shoalrun CLI directly without a shell. It extracts selected commands and completed examples from the quickstart, runs them in a temporary directory, and removes the directory afterward.
 
 For accessibility, build once and scan that output:
 

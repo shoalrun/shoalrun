@@ -16,7 +16,7 @@ Navigation section: [Docs](https://www.shoalrun.com/.well-known/shoalrun/navigat
 
 Breadcrumbs: [Docs](https://www.shoalrun.com/what-is-shoalrun.md) > Publish and maintain > Audit a docs project
 
-**Updated: 2026-11-05.**
+**Updated: 2026-12-18.**
 
 Parent page: [Full Markdown page](/publish/audit.md)
 
@@ -40,15 +40,17 @@ With no `audit` setting, Shoalrun runs the API source and focused-contract audit
 
 ## Connect a documentation test suite
 
-`audit.tests` is the hookup for an external test suite. We recommend [Doc Detective](https://docs.doc-detective.com/docs/get-started/how-testing-works) for testing documentation behavior, but you can run any installed command that exits nonzero on failure. Shoalrun passes the arguments and records the process exit status; the tool owns its test specifications, fixtures, assertions, and detailed results. For a project with Doc Detective installed locally and its configuration in `.doc-detective.json` beside `docs.config.yaml`:
+Use `audit.tests` with any installed command that exits nonzero on failure. For example, run a Node.js test file relative to your configuration file.
 
 ```yaml title="docs.config.yaml"
 audit:
   tests:
-    - id: doc-detective
-      run: [npx, --no-install, doc-detective, --config, .doc-detective.json, --exit-on-fail]
+    - id: quickstart
+      run: [node, --test, tests/quickstart.test.mjs]
 ```
 
-The `--exit-on-fail` flag matters: Doc Detective's standalone CLI otherwise [can exit successfully when a test fails](https://docs.doc-detective.com/docs/ci/reporters-and-artifacts). `npx --no-install` uses the locally installed package without downloading one during the audit. Configure tests and report artifacts with Doc Detective. Shoalrun's audit report only records the command's success or failure and the end of its output on failure. To use another suite, replace the `run` list with its command and failure-exit option.
+If you already use Doc Detective, set `run` to `[npx, --no-install, doc-detective, --config, .doc-detective.json, --exit-on-fail]`. Include [the failure flag](https://docs.doc-detective.com/docs/ci/reporters-and-artifacts) so failed tests fail the audit.
+
+Doc Detective can [download drivers and browser tools](https://docs.doc-detective.com/docs/get-started/installation) outside your project lockfile. Set `DOC_DETECTIVE_AUTOINSTALL=0` before installing it to skip those downloads during installation. Tests can still download tools on demand. Run trusted tests in an isolated environment without publishing credentials and review any extra dependencies.
 
 Configured test commands run before Shoalrun's temporary site build. If a tool needs a built or deployed site, run it as a separate step after building or deploying. Shoalrun doesn't define a competing documentation assertion format or CLI, HTTP, or browser test engine.
