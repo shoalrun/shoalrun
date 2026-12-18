@@ -2,10 +2,9 @@
 
 ## 1.5.1 — 2026-12-18
 
-This maintenance release hardens how we build and publish Shoalrun. Existing
-projects need no configuration changes. Upgrading the CLI doesn't update Node.js.
-For the [December security fixes](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases),
-update Node.js 22 to 22.24.0 or later, or Node.js 24 to 24.24.0 or later.
+This patch adds security checks to the way we build and publish Shoalrun.
+Existing projects need no configuration changes. The minimum Node.js version
+remains 22.12.0.
 
 - Pin CI actions to exact commits and verify Vale and PyYAML downloads by hash.
   Check for unexpected install scripts, packages, and upstream Picomatch advisories.
@@ -14,6 +13,8 @@ update Node.js 22 to 22.24.0 or later, or Node.js 24 to 24.24.0 or later.
 - Update the docs project's Node.js pin to 24.24.0. Replace Doc Detective in
   the quickstart check to avoid installing extra drivers outside the lockfile.
   Projects can still use Doc Detective through `audit.tests`.
+
+If you manage a build machine or server, review the [December Node.js security updates](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases) separately from the CLI upgrade.
 
 ## 1.5.0 — 2026-12-16
 
