@@ -2,10 +2,18 @@
 
 ## 1.5.1 — 2026-12-18
 
-- Run the docs quickstart with Node.js and the installed CLI. The docs project
-  no longer installs Doc Detective. External test suites still work with `audit.tests`.
-- Verify CI downloads and dependency trees, check the Picomatch upstream
-  version, and separate build credentials from publication credentials.
+This maintenance release hardens how we build and publish Shoalrun. Existing
+projects need no configuration changes. Upgrading the CLI doesn't update Node.js.
+For the [December security fixes](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases),
+update Node.js 22 to 22.24.0 or later, or Node.js 24 to 24.24.0 or later.
+
+- Pin CI actions to exact commits and verify Vale and PyYAML downloads by hash.
+  Check for unexpected install scripts, packages, and upstream Picomatch advisories.
+- Give builds a separate home directory and npm cache. Keep publishing and
+  deployment credentials out of the build environment.
+- Update the docs project's Node.js pin to 24.24.0. Replace Doc Detective in
+  the quickstart check to avoid installing extra drivers outside the lockfile.
+  Projects can still use Doc Detective through `audit.tests`.
 
 ## 1.5.0 — 2026-12-16
 
