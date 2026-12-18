@@ -44,7 +44,7 @@ Full-page token counts use cl100k_base. Navigation section ID: project-updates. 
 
 - [Table column widths and callout titles](https://www.shoalrun.com/changelog/table-widths.md) — ID: change.table-widths. changelog-entry; 396 tokens. Size individual columns and choose the punctuation in callout titles.
 
-- [Documentation checks and dependency verification](https://www.shoalrun.com/changelog/maintenance-checks.md) — ID: change.maintenance-checks. changelog-entry; 352 tokens. Run the quickstart check with Node.js and review external test dependencies.
+- [Node.js security updates and release safeguards](https://www.shoalrun.com/changelog/maintenance-checks.md) — ID: change.maintenance-checks. changelog-entry; 512 tokens. Update Node.js separately from the CLI. Shoalrun also tightens checks on build dependencies and limits access to release credentials.
 
 - [Authoring snapshot previews and review reports](https://www.shoalrun.com/changelog/authoring-preview.md) — ID: change.authoring-preview. changelog-entry; 554 tokens. Snapshot previews with coverage and freshness reports.
 
@@ -52,7 +52,7 @@ Full-page token counts use cl100k_base. Navigation section ID: project-updates. 
 
 - [Working-tree authoring tools](https://www.shoalrun.com/changelog/authoring-tools.md) — ID: change.authoring-tools. changelog-entry; 384 tokens. Project discovery and captured working-tree validation.
 
-- [Changelog](https://www.shoalrun.com/changelog.md) — ID: reference.changelog. reference; 2033 tokens. Compiler, CLI, and reader changes.
+- [Changelog](https://www.shoalrun.com/changelog.md) — ID: reference.changelog. reference; 2046 tokens. Compiler, CLI, and reader changes.
 
 - [MCP hosting, analytics, and component improvements](https://www.shoalrun.com/changelog/2026-10-17-mcp-hosting.md) — ID: change.mcp-hosting. changelog-entry; 1147 tokens. MCP hosting, analytics, and shared component content.
 

@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "siteBuild": {
     "schemaVersion": 1,
-    "configDigest": "f1d7968fce66ec4aa994db088cf9dabc2fb6e1622473316ffe29cf4a2737a02f",
-    "buildId": "149ee0e007104eb23e800c0c0211b481b1e1df6ae70ffd6224041047b3fdcb57"
+    "configDigest": "fa40dad1d200d1fecff1b2bd07f19e52e0145ab7e52484edf8faf042b6883cb5",
+    "buildId": "7e820c595dfd903da64495ffc802f48782c59aa3766335c5ff7c3696bdf75dae"
   },
-  "packageIntegrity": "sha512-rdbv3yzG7L1RBBbkiyIVsRtnrvVFq3FSdxBMKfoVHETBLAwlOYZPNBA4QGR5k27GpKxK8hhBrctlULEV/1pyog==",
+  "packageIntegrity": "sha512-GFAwvOE2rQWcU0CNV7UT20guENbxDVFQAa5HrCIWazHI3yNoRrb4IM8wNzy6lMmNCBe7Z847p88ez5uHcWs2sQ==",
   "compilerPackage": {
     "kind": "reviewed-local-artifact",
     "name": "@shoalrun/cli",
     "version": "1.5.1",
-    "integrity": "sha512-rdbv3yzG7L1RBBbkiyIVsRtnrvVFq3FSdxBMKfoVHETBLAwlOYZPNBA4QGR5k27GpKxK8hhBrctlULEV/1pyog=="
+    "integrity": "sha512-GFAwvOE2rQWcU0CNV7UT20guENbxDVFQAa5HrCIWazHI3yNoRrb4IM8wNzy6lMmNCBe7Z847p88ez5uHcWs2sQ=="
   },
-  "manifestDigest": "2ad9fdfc19f6e0583dcb4035811c65ae826f8bc8c73b52b8d74aee8a6b5d48fe"
+  "manifestDigest": "0f74603fc612a595b73ef73ff2315c1992791e7c3a8738719231affd60e753cb"
 }
