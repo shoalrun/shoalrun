@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "configDigest": "fa40dad1d200d1fecff1b2bd07f19e52e0145ab7e52484edf8faf042b6883cb5",
+  "configDigest": "203355309f72c91002cbe19712c4aa23a338b4be11ca156aa4df3c69943f62ba",
   "searchSynonyms": [
     [
       "walkthrough",
@@ -4275,8 +4275,8 @@
       "id": "change.maintenance-checks",
       "demo": false,
       "type": "changelog-entry",
-      "title": "Node.js security updates and release safeguards",
-      "summary": "Update Node.js separately from the CLI. Shoalrun also tightens checks on build dependencies and limits access to release credentials.",
+      "title": "Security checks for Shoalrun releases",
+      "summary": "Shoalrun now checks for unexpected dependencies and install scripts before publication. Existing projects need no changes.",
       "subjectLifecycle": null,
       "variant": {
         "channel": "production",
@@ -4299,7 +4299,7 @@
       },
       "indexable": true,
       "updated": "2026-12-18",
-      "contentDigest": "1f6966a40f493af0ac435244f4ed89aaef72172a2c2c9a4b8afd5c6b536eb1c3",
+      "contentDigest": "3d05899dc5014f44f837163a62103b329d1e4deda8033759c4819458f144db5b",
       "breadcrumbs": [
         {
           "label": "Project",
@@ -4309,7 +4309,7 @@
           "label": "Changelog"
         },
         {
-          "label": "1.5.1: Node.js and release security",
+          "label": "1.5.1: Release security checks",
           "url": "/changelog/maintenance-checks"
         }
       ],
@@ -4324,10 +4324,10 @@
       "focusedContractBytes": null,
       "focusedContractDigest": null,
       "sections": [],
-      "markdownBytes": 2054,
-      "markdownTokens": 512,
+      "markdownBytes": 1655,
+      "markdownTokens": 420,
       "markdownTokenEncoding": "cl100k_base",
-      "digest": "5e8c8b1d382713ba3f27a5a0c7ba71b267287bb178cda4ccdee6be633751d848"
+      "digest": "586a6e6ee6c720a3930c84ee2c5b99a27c6065c3d897ecac20e464f66777492b"
     },
     {
       "id": "change.authoring-preview",
@@ -4552,7 +4552,7 @@
       },
       "indexable": true,
       "updated": "2026-12-18",
-      "contentDigest": "d0dbafc148bd0b1cb07a6d94d66a5d6b002d29bfa034d110145f14a3ff6b6f21",
+      "contentDigest": "c57fbb720a13f73533f7f39ab2b145b55fe3ead83aa56737adb8fc3cbc90ff6f",
       "breadcrumbs": [
         {
           "label": "Project",
@@ -4624,17 +4624,17 @@
           "depth": 2,
           "markdownUrl": "/changelog.sections/related-reading.md",
           "parentMarkdownUrl": "/changelog.md",
-          "parentDigest": "dd9076c40b01509322f30c68937e0bc4bf4d0e1b258c68bb65c0b59d9d34f632",
+          "parentDigest": "c45903769a67b98ea0826a5ee735d32c905a662222d5f656fe6f6c7a74c107c8",
           "digest": "4c5eb48085b14f691cf207c5c6f8e37a14f467a86353b45c865cb4579e53c3f3",
           "markdownBytes": 1238,
           "markdownTokens": 305,
           "markdownTokenEncoding": "cl100k_base"
         }
       ],
-      "markdownBytes": 7724,
-      "markdownTokens": 2046,
+      "markdownBytes": 7703,
+      "markdownTokens": 2041,
       "markdownTokenEncoding": "cl100k_base",
-      "digest": "dd9076c40b01509322f30c68937e0bc4bf4d0e1b258c68bb65c0b59d9d34f632"
+      "digest": "c45903769a67b98ea0826a5ee735d32c905a662222d5f656fe6f6c7a74c107c8"
     },
     {
       "id": "change.mcp-hosting",

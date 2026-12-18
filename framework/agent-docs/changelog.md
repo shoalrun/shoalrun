@@ -26,9 +26,9 @@ Updates to Shoalrun and its documentation. Entries appear newest first and ident
 
   Version 1.5.1
 
-  [Node.js security updates and release safeguards](https://www.shoalrun.com/changelog/maintenance-checks.md)
+  [Security checks for Shoalrun releases](https://www.shoalrun.com/changelog/maintenance-checks.md)
 
-  Update Node.js separately from the CLI. Shoalrun also tightens checks on build dependencies and limits access to release credentials.
+  Shoalrun now checks for unexpected dependencies and install scripts before publication. Existing projects need no changes.
 
 - 2026-12-16
 
