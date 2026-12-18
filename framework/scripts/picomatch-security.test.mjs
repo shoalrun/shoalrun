@@ -3,6 +3,21 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { checkPicomatch } from './check-picomatch.mjs';
+
+test('release checks query the upstream matcher version and reject findings or incomplete responses', async () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const check = results => checkPicomatch(root, root, async (url, init) => {
+    assert.equal(url, 'https://api.osv.dev/v1/querybatch');
+    assert.deepEqual(JSON.parse(init.body).queries, [{ package: { ecosystem: 'npm', name: 'picomatch' }, version: '4.0.7' }]);
+    return Response.json({ results });
+  });
+  await check([{}]);
+  await assert.rejects(check([{ vulns: [{ id: 'TEST-1' }] }]), /TEST-1/);
+  await assert.rejects(check([]), /Incomplete/);
+  await assert.rejects(check([{ next_page_token: 'more' }]), /Incomplete/);
+  await assert.rejects(checkPicomatch(root, root, async () => new Response(null, { status: 503 })), /503/);
+});
 
 const require = createRequire(import.meta.url);
 for (const major of [4]) {

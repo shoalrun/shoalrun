@@ -114,6 +114,13 @@ Repository publication, package publication, and website deployment are separate
 
 Check current dependency advisories in both repositories with `npm audit` and `npm audit --omit=dev`. The coordinated command runs both checks for the framework and documentation project, including their development tools. Review findings and their applicability before changing dependencies. A clean advisory report does not replace source review or behavioral tests.
 
+Before each release, review the open [Picomatch upstream watch](framework/vendor/picomatch-v4/PATCH.md#upstream-watch-open).
+The coordinated release runs `node framework/scripts/check-picomatch.mjs`
+after both npm audits in each repository. It compares the two development forks
+and checks their upstream version against OSV under the original package name.
+An advisory, incomplete lookup, or mismatch stops preparation. Review upstream
+releases and the removal checklist before changing the matcher.
+
 ## Verify the result
 
 Confirm the package's quickstart works for its intended audience and its bundled documentation matches that version. If the website is also deployed, verify the live build identity, HTML and Markdown URLs, discovery resources, and any enabled hosted services. Report known limitations explicitly.
@@ -128,3 +135,20 @@ tags remain annotated `vVERSION` tags at the reviewed artifact source commit.
 The coordinated runner verifies distribution tags after registry checksum
 confirmation. That checkpoint can resume without uploading an existing version
 again. It uses the terminal for npm authentication/OTP when a tag update needs it.
+
+## Install and credential checks
+
+Run `node .github/scripts/check-install.mjs framework` before installing and
+repeat with `--installed` afterward. In the docs checkout use `.` in place
+of `framework`. Keep both scripts in sync. Review new lifecycle scripts,
+changes to allowed versions, registry sources, and any package added outside
+the lockfile. The docs Node package installs a platform binary separately.
+The check covers local dependency trees and can't detect arbitrary downloads
+to external caches. Use a clean, isolated runner for untrusted changes.
+
+The release driver passes provider keys only to the production docs build.
+It reads those keys from the environment or the docs project's local env file
+without importing that file into the parent process. npm publication and
+Vercel commands use separate environments. Installation, validation, and production builds use a private home directory
+and npm cache for each release attempt. They skip the user's npm configuration. These controls limit inherited credentials
+but don't isolate files accessible to the operating system user.

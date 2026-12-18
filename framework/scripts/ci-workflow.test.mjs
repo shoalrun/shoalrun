@@ -25,7 +25,7 @@ test('manual CI includes authoring regressions and the isolated package check in
   assert.equal(job.steps.find(step => step.id === 'node').with.cache, 'npm');
   for (const id of ['pip', 'browser']) {
     const cache = job.steps.find(step => step.id === id);
-    assert.equal(cache.uses, 'actions/cache@v4');
+    assert.match(cache.uses, /^actions\/cache@[0-9a-f]{40}$/);
     assert.match(cache.with.key, /hashFiles/);
     assert.ok(!cache.with.path.includes('node_modules'));
   }
@@ -37,4 +37,15 @@ test('manual CI includes authoring regressions and the isolated package check in
   const authoringTests = frameworkPackage.scripts['test:authoring-tools'].match(/dist\/[^ ]+\.test\.js/g) ?? [];
   assert.ok(authoringTests.length);
   for (const file of authoringTests) assert.match(file, /^dist\/[^/]+\.test\.js$/);
+});
+
+test('manual workflows use immutable actions and verify Python artifacts', async () => {
+  for (const file of ['ci.yml', 'evaluation-builds.yml']) {
+    const workflow = YAML.parse(await readFile(new URL('../../.github/workflows/' + file, import.meta.url), 'utf8'));
+    assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch']);
+    for (const job of Object.values(workflow.jobs)) for (const step of job.steps) {
+      if (step.uses) assert.match(step.uses, /^actions\/[\w-]+@[a-f0-9]{40}$/);
+      if (step.run?.includes('pip install')) assert.match(step.run, /pip install --require-hashes/);
+    }
+  }
 });

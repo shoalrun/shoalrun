@@ -3,11 +3,12 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { releaseEnvironment } from './release-state.mjs';
 import { fileURLToPath } from 'node:url';
 import { checkRelease, registryFindings, validateRelease } from './check-release.mjs';
 
 export function syncReleaseGit(root, { remote = 'origin', version, commit }) {
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const git = (...args) => execFileSync('git', args, { cwd: root, env: releaseEnvironment(process.env, 'git'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   git('fetch', '--no-tags', remote, 'refs/heads/main');
   const main = git('rev-parse', 'FETCH_HEAD');
   const ancestor = (a, b) => { try { git('merge-base', '--is-ancestor', a, b); return true; } catch { return false; } };

@@ -2,6 +2,7 @@
 // never inferred from a local tag or a successful npm upload.
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { releaseEnvironment } from './release-state.mjs';
 import { fileURLToPath } from 'node:url';
 
 export function registryFindings(metadata, { version, integrity }) {
@@ -13,7 +14,7 @@ export function registryFindings(metadata, { version, integrity }) {
 }
 
 export function gitReleaseFindings(root, { remote = 'origin', commit, version }) {
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const git = (...args) => execFileSync('git', args, { cwd: root, env: releaseEnvironment(process.env, 'git'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const tag = `refs/tags/v${version}`;
   const refs = new Map(git('ls-remote', remote, 'refs/heads/main', tag, `${tag}^{}`).split('\n').filter(Boolean).map(line => {
     const [sha, ref] = line.split(/\s+/); return [ref, sha];

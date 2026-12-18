@@ -4,18 +4,20 @@ import { execFileSync, spawnSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { parseEnv } from 'node:util';
+import { checkInstall } from '../../.github/scripts/check-install.mjs';
 import { createInterface } from 'node:readline/promises';
 import { createServer } from 'node:net';
-import { digest, json, save, directorySeal, verifyArchive, approvalId, requireApproval, publishOnce, deployOnce, releaseTag, releaseTags, withCompilerLock } from './release-state.mjs';
+import { releaseEnvironment, providers, digest, json, save, directorySeal, verifyArchive, approvalId, requireApproval, publishOnce, deployOnce, releaseTag, releaseTags, withCompilerLock } from './release-state.mjs';
 import { checkPackageInventory } from './package-inventory.mjs';
 import { completeRelease } from './complete-release.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const node = process.execPath;
-const git = (root, ...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const git = (root, ...args) => execFileSync('git', args, { cwd: root, env: releaseEnvironment(process.env, 'git'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const timestamp = () => new Date().toISOString().replace(/[:.]/g, '-');
 export function sourceFingerprint(root) {
-  const files = [...new Set(execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean))].sort();
+  const files = [...new Set(execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, env: releaseEnvironment(process.env, 'git'), encoding: 'utf8' }).split('\0').filter(Boolean))].sort();
   const hash = createHash('sha256');
   for (const relative of files) {
     const file = path.join(root, relative);
@@ -33,6 +35,7 @@ export function auditReleaseDependencies(frameworkDirectory, docsDirectory, run)
     run(`${name} full dependency advisory check`, 'npm', ['audit', '--json'], directory);
     run(`${name} production dependency advisory check`, 'npm', ['audit', '--omit=dev', '--json'], directory);
   }
+  run('Picomatch upstream advisory check', node, ['scripts/check-picomatch.mjs', docsDirectory], frameworkDirectory);
 }
 export function recordSuccessfulCheck(stateFile, name, evidence) {
   const state = json(stateFile);
@@ -44,8 +47,8 @@ export function recordSuccessfulCheck(stateFile, name, evidence) {
 }
 function changedFiles(root) {
   return [...new Set([
-    ...execFileSync('git', ['diff', '--name-only', '-z', 'HEAD'], { cwd: root, encoding: 'utf8' }).split('\0'),
-    ...execFileSync('git', ['ls-files', '-z', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0')
+    ...execFileSync('git', ['diff', '--name-only', '-z', 'HEAD'], { cwd: root, env: releaseEnvironment(process.env, 'git'), encoding: 'utf8' }).split('\0'),
+    ...execFileSync('git', ['ls-files', '-z', '--others', '--exclude-standard'], { cwd: root, env: releaseEnvironment(process.env, 'git'), encoding: 'utf8' }).split('\0')
   ].filter(Boolean))];
 }
 function commit(root, message, allowed = () => true) {
@@ -61,7 +64,7 @@ function commit(root, message, allowed = () => true) {
   return git(root, 'rev-parse', 'HEAD');
 }
 function rewriteInstalls(root) {
-  const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+  const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, env: releaseEnvironment(process.env, 'git'), encoding: 'utf8' }).split('\0').filter(Boolean);
   for (const file of files) {
     if (!/\.(?:md|mdx)$/.test(file) || file.includes('/changelog/') || file.includes('/agent-docs/') || !existsSync(path.join(root, file))) continue;
     const absolute = path.join(root, file), old = readFileSync(absolute, 'utf8');
@@ -107,25 +110,23 @@ export async function release(argv = process.argv.slice(2)) {
     delete state.plan; save(stateFile, state);
   }
   if (process.platform === 'darwin') {
-    const awake = spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore' });
+    const awake = spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore', env: releaseEnvironment(process.env) });
     awake.on('error', () => console.warn('Could not inhibit idle sleep; keep this Mac awake until the release finishes.'));
     awake.unref();
     process.once('exit', () => { awake.kill(); });
   }
-  const env = { ...process.env };
-  if (existsSync(path.join(docs, '.env.local'))) {
-    // Read credentials in-process; never put values in arguments or release records.
-    const before = { ...process.env }; process.loadEnvFile(path.join(docs, '.env.local'));
-    Object.assign(env, process.env); Object.assign(process.env, before);
-  }
-  env.PUPPETEER_EXECUTABLE_PATH ??= '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  const isolatedHome = path.join(state.directory, 'build-home');
+  mkdirSync(isolatedHome, { recursive: true, mode: 0o700 });
+  const env = releaseEnvironment(process.env, 'checks', {}, isolatedHome);
+  const npmEnv = releaseEnvironment(process.env, 'npm');
+  const vercelEnv = releaseEnvironment(process.env, 'vercel');
   let active;
-  const run = (label, command, commandArgs, cwd = repo, capture = false, extraEnv = {}) => {
+  const run = (label, command, commandArgs, cwd = repo, capture = false, childEnv = env) => {
     const logfile = path.join(state.directory, 'logs', `${timestamp()}-${label.replace(/[^a-z0-9]+/gi, '-')}.log`);
     mkdirSync(path.dirname(logfile), { recursive: true });
     const fd = openSync(logfile, 'wx');
     let result;
-    try { result = spawnSync(command, commandArgs, { cwd, env: { ...env, ...extraEnv }, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, stdio: capture ? ['ignore', 'pipe', fd] : ['ignore', fd, fd] }); }
+    try { result = spawnSync(command, commandArgs, { cwd, env: childEnv, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, stdio: capture ? ['ignore', 'pipe', fd] : ['ignore', fd, fd] }); }
     finally { closeSync(fd); }
     if (capture && result.stdout) writeFileSync(logfile, result.stdout, { flag: 'a' });
     if (result.error || result.status !== 0) throw new Error(`${label} failed. See ${logfile}. Rerun the same release command to resume.`);
@@ -149,13 +150,16 @@ export async function release(argv = process.argv.slice(2)) {
     verifyArchive(file, result); return result;
   };
   const install = archive => {
+    checkInstall(docs);
     const log = withCompilerLock(docs, version, archive, () => run('Install exact reviewed archive and dependency lock', 'npm', ['ci', '--prefer-offline', '--no-audit', '--no-fund'], docs));
+    checkInstall(docs, true, version);
     const actual = json(path.join(docs, 'node_modules/.package-lock.json')).packages?.['node_modules/@shoalrun/cli'];
     const integrity = `sha512-${createHash('sha512').update(readFileSync(archive)).digest('base64')}`;
     if (actual?.version !== version || actual.integrity !== integrity) throw new Error('npm did not install the exact reviewed compiler archive');
     return log;
   };
   const output = path.join(docs, '.vercel/output'), staticSite = path.join(output, 'static'), privateSite = path.join(output, 'functions/__shoalrun/ask.func/site');
+  checkInstall(path.join(repo, 'framework'), true);
   await step('versions', () => {
     const pkgFile = path.join(repo, 'framework/package.json'), lockFile = path.join(repo, 'framework/package-lock.json');
     const pkg = json(pkgFile), lock = json(lockFile); pkg.version = version; lock.version = version; lock.packages[''].version = version;
@@ -213,16 +217,19 @@ export async function release(argv = process.argv.slice(2)) {
   await step('docs-settle', () => run('Settle final generated documentation dates', 'npm', ['run', 'docs:build'], docs));
   const docsCommit = await step('docs-source', () => commit(docs, `Use ${version} for the documentation site`, file => ['package.json', 'package-lock.json', 'docs/config/content-updates.json'].includes(file)));
   await step('production-build', async () => {
-    for (const key of ['VOYAGE_API_KEY', 'OPENROUTER_API_KEY', 'JEV_API_KEY']) if (!env[key]) throw new Error(`Production build needs ${key} in the environment or the docs .env.local; no secret value was logged`);
+    const file = path.join(docs, '.env.local');
+    const local = existsSync(file) ? parseEnv(readFileSync(file, 'utf8')) : {};
+    const buildEnv = releaseEnvironment(process.env, 'build', local, isolatedHome);
+    for (const key of providers) if (!buildEnv[key]) throw new Error(`Production build needs ${key} in the environment or the docs .env.local; no secret value was logged`);
     try {
       const response = await fetch('https://registry.npmjs.org/@shoalrun%2fcli', { signal: AbortSignal.timeout(15000) });
       if (!response.ok) throw new Error('Registry unavailable');
     } catch { throw new Error('This environment cannot reach the registry/providers. Run the same release command in a normal terminal; local preparation is saved.'); }
     auditReleaseDependencies(path.join(repo, 'framework'), docs, run);
-    return run('Build full production documentation', 'npm', ['run', 'docs:build-all'], docs);
+    return run('Build full production documentation', 'npm', ['run', 'docs:build-all'], docs, false, buildEnv);
   });
   await step('site-checks', () => {
-    const extra = { SHOALRUN_BUILT_SITE: staticSite };
+    const extra = { ...env, SHOALRUN_BUILT_SITE: staticSite };
     try {
       run('Production documentation checks', 'npm', ['run', 'docs:check'], docs, false, extra);
       return run('Production site integration tests', 'npm', ['run', 'test:integration'], docs, false, extra);
@@ -273,7 +280,7 @@ export async function release(argv = process.argv.slice(2)) {
     const marker = path.join(state.directory, 'publication-attempted.json');
     let tag;
     if (!existsSync(marker) && !await lookup()) {
-      run('Public registry authentication', 'npm', ['whoami', '--registry=https://registry.npmjs.org', '--@shoalrun:registry=https://registry.npmjs.org']);
+      run('Public registry authentication', 'npm', ['whoami', '--registry=https://registry.npmjs.org', '--@shoalrun:registry=https://registry.npmjs.org'], repo, false, npmEnv);
       const response = await fetch('https://registry.npmjs.org/@shoalrun%2fcli', { signal: AbortSignal.timeout(20000) });
       if (!response.ok) throw new Error('Cannot determine the existing npm distribution tag');
       const tags = (await response.json())['dist-tags'] ?? {};
@@ -283,7 +290,7 @@ export async function release(argv = process.argv.slice(2)) {
     const result = await publishOnce({ marker, expected: plan, lookup, publish: async () => {
       const registry = ['--registry=https://registry.npmjs.org', '--@shoalrun:registry=https://registry.npmjs.org'];
       // The upload can need an npm OTP. Keep its terminal interaction intact.
-      const child = spawnSync('npm', ['publish', archive.file, '--access', 'public', '--tag', tag, '--ignore-scripts', ...registry], { cwd: repo, env, stdio: 'inherit' });
+      const child = spawnSync('npm', ['publish', archive.file, '--access', 'public', '--tag', tag, '--ignore-scripts', ...registry], { cwd: repo, env: npmEnv, stdio: 'inherit' });
       if (child.error || child.status !== 0) throw new Error('Upload did not complete normally. Resume registry verification; do not upload this version again blindly.');
     } });
     for (let at = 0; at < 12; at++) {
@@ -307,7 +314,7 @@ export async function release(argv = process.argv.slice(2)) {
     const tags = releaseTags(version, current);
     if (!tags.length) throw new Error('Newer distribution tags already exist; review the release without moving them backwards');
     for (const tag of tags) if (current[tag] !== version) {
-      const child = spawnSync('npm', ['dist-tag', 'add', `@shoalrun/cli@${version}`, tag, '--registry=https://registry.npmjs.org', '--@shoalrun:registry=https://registry.npmjs.org'], { cwd: repo, env, stdio: 'inherit' });
+      const child = spawnSync('npm', ['dist-tag', 'add', `@shoalrun/cli@${version}`, tag, '--registry=https://registry.npmjs.org', '--@shoalrun:registry=https://registry.npmjs.org'], { cwd: repo, env: npmEnv, stdio: 'inherit' });
       if (child.error || child.status !== 0) throw new Error(`npm ${tag} update did not finish; rerun the same command to resume tagging without uploading again`);
     }
     const verified = await metadata();
@@ -328,8 +335,8 @@ export async function release(argv = process.argv.slice(2)) {
   await step('deployment', async () => {
     const marker = path.join(state.directory, 'deployment-attempted.json');
     await deployOnce({ marker, buildId: candidate.buildId, live: liveMatches,
-      authenticate: async () => run('Vercel authentication', 'vercel', ['whoami'], docs),
-      deploy: async () => run('Upload reviewed prebuilt production bundle', 'vercel', ['deploy', '--prebuilt', '--prod', '--archive=tgz'], docs) });
+      authenticate: async () => run('Vercel authentication', 'vercel', ['whoami'], docs, false, vercelEnv),
+      deploy: async () => run('Upload reviewed prebuilt production bundle', 'vercel', ['deploy', '--prebuilt', '--prod', '--archive=tgz'], docs, false, vercelEnv) });
     for (let at = 0; at < 24; at++) { if (await liveMatches()) return { buildId: candidate.buildId }; await new Promise(resolve => setTimeout(resolve, 5000)); }
     throw new Error('Production has not converged on this build. Resume verification; no repeat upload will be attempted.');
   });

@@ -2,6 +2,27 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, renameSync, mkdirSync, readdirSync, lstatSync } from 'node:fs';
 import path from 'node:path';
 
+export const providers = ['VOYAGE_API_KEY', 'OPENROUTER_API_KEY', 'JEV_API_KEY'];
+
+export function releaseEnvironment(source, phase = 'checks', local = {}, isolatedHome) {
+  const keys = ['HOME', 'PATH', 'TMPDIR', 'TMP', 'TEMP', 'USER', 'LANG', 'LC_ALL', 'TZ', 'CI',
+    'SystemRoot', 'PUPPETEER_EXECUTABLE_PATH', 'SKILL_VALIDATOR_PYTHON', 'NODE_EXTRA_CA_CERTS'];
+
+  if (phase === 'git') keys.push('SSH_AUTH_SOCK', 'GIT_ASKPASS', 'GIT_SSH_COMMAND', 'GH_TOKEN', 'GITHUB_TOKEN');
+  if (phase === 'npm') keys.push('NPM_TOKEN', 'NODE_AUTH_TOKEN', 'NPM_CONFIG_USERCONFIG', 'npm_config_userconfig');
+  if (phase === 'vercel') keys.push('VERCEL_TOKEN', 'VERCEL_ORG_ID', 'VERCEL_PROJECT_ID');
+  const env = Object.fromEntries(keys.filter(key => source[key] !== undefined).map(key => [key, source[key]]));
+  if (isolatedHome && (phase === 'checks' || phase === 'build')) {
+    env.HOME = isolatedHome;
+    env.npm_config_cache = path.join(isolatedHome, '.npm');
+    env.PUPPETEER_SKIP_DOWNLOAD = 'true';
+  }
+  if (phase === 'build') for (const key of providers) env[key] = source[key] ?? local[key];
+  env.PUPPETEER_EXECUTABLE_PATH ??= '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  if (phase !== 'npm') env.npm_config_userconfig = '/dev/null';
+  return env;
+}
+
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 export const json = file => JSON.parse(readFileSync(file, 'utf8'));
 export function save(file, value) {

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1 — 2026-12-18
+
+- Run the docs quickstart with Node.js and the installed CLI. The docs project
+  no longer installs Doc Detective. External test suites still work with `audit.tests`.
+- Verify CI downloads and dependency trees, check the Picomatch upstream
+  version, and separate build credentials from publication credentials.
+
 ## 1.5.0 — 2026-12-16
 
 - Callout titles now preserve the supplied punctuation in HTML and Markdown.

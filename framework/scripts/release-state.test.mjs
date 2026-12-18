@@ -27,8 +27,9 @@ test('release dependency audits include docs development tools and stop on an ad
   ]);
   const successful = [];
   auditReleaseDependencies('/framework', '/docs', (...args) => successful.push(args));
-  assert.equal(successful.length, 4);
-  assert.deepEqual(successful.at(-1).slice(1), ['npm', ['audit', '--omit=dev', '--json'], '/docs']);
+  assert.equal(successful.length, 5);
+  assert.deepEqual(successful[3].slice(1), ['npm', ['audit', '--omit=dev', '--json'], '/docs']);
+  assert.deepEqual(successful[4].slice(1), [process.execPath, ['scripts/check-picomatch.mjs', '/docs'], '/framework']);
 });
 test('local compiler installation uses the committed dependency graph and restores source after failure', t => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'release-lock-'));
