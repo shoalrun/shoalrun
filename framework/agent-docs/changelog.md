@@ -28,7 +28,7 @@ Updates to Shoalrun and its documentation. Entries appear newest first and ident
 
   [Security checks for Shoalrun releases](https://www.shoalrun.com/changelog/maintenance-checks.md)
 
-  Shoalrun now checks for unexpected dependencies and install scripts before publication. Existing projects need no changes.
+  This patch strengthens security checks for the CLI package. You can upgrade without changing your project.
 
 - 2026-12-16
 

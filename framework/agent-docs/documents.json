@@ -4276,7 +4276,7 @@
       "demo": false,
       "type": "changelog-entry",
       "title": "Security checks for Shoalrun releases",
-      "summary": "Shoalrun now checks for unexpected dependencies and install scripts before publication. Existing projects need no changes.",
+      "summary": "This patch strengthens security checks for the CLI package. You can upgrade without changing your project.",
       "subjectLifecycle": null,
       "variant": {
         "channel": "production",
@@ -4299,7 +4299,7 @@
       },
       "indexable": true,
       "updated": "2026-12-18",
-      "contentDigest": "3d05899dc5014f44f837163a62103b329d1e4deda8033759c4819458f144db5b",
+      "contentDigest": "cee69e354b19cf8c4dad81bbd99bd6c7b41e6521e546af450e8d5ad664f7928a",
       "breadcrumbs": [
         {
           "label": "Project",
@@ -4324,10 +4324,10 @@
       "focusedContractBytes": null,
       "focusedContractDigest": null,
       "sections": [],
-      "markdownBytes": 1655,
-      "markdownTokens": 420,
+      "markdownBytes": 1262,
+      "markdownTokens": 332,
       "markdownTokenEncoding": "cl100k_base",
-      "digest": "586a6e6ee6c720a3930c84ee2c5b99a27c6065c3d897ecac20e464f66777492b"
+      "digest": "f83625a6fb75646ba9cca02e5dcf86803cdda0e66255d8dbdd56941c9b150384"
     },
     {
       "id": "change.authoring-preview",
@@ -4552,7 +4552,7 @@
       },
       "indexable": true,
       "updated": "2026-12-18",
-      "contentDigest": "c57fbb720a13f73533f7f39ab2b145b55fe3ead83aa56737adb8fc3cbc90ff6f",
+      "contentDigest": "95fbf35027f765036e32f6bd1b9732fcca4c3e7ebf7b357b4f80f054dfc06087",
       "breadcrumbs": [
         {
           "label": "Project",
@@ -4624,17 +4624,17 @@
           "depth": 2,
           "markdownUrl": "/changelog.sections/related-reading.md",
           "parentMarkdownUrl": "/changelog.md",
-          "parentDigest": "c45903769a67b98ea0826a5ee735d32c905a662222d5f656fe6f6c7a74c107c8",
+          "parentDigest": "3382718e03ed624b36984b93974d2f30d5edde6a7a6037a97d802ae2b1fae174",
           "digest": "4c5eb48085b14f691cf207c5c6f8e37a14f467a86353b45c865cb4579e53c3f3",
           "markdownBytes": 1238,
           "markdownTokens": 305,
           "markdownTokenEncoding": "cl100k_base"
         }
       ],
-      "markdownBytes": 7703,
-      "markdownTokens": 2041,
+      "markdownBytes": 7687,
+      "markdownTokens": 2039,
       "markdownTokenEncoding": "cl100k_base",
-      "digest": "c45903769a67b98ea0826a5ee735d32c905a662222d5f656fe6f6c7a74c107c8"
+      "digest": "3382718e03ed624b36984b93974d2f30d5edde6a7a6037a97d802ae2b1fae174"
     },
     {
       "id": "change.mcp-hosting",
